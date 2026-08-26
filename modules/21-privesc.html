@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 21: Privilege Escalation — CyberSec Academy</title>
+  <meta name="description" content="Modul 21: Privilege Escalation — vektor Linux (SUID, sudo, cron, kernel) dan Windows (token, service misconfig), tools linpeas/winpeas, dan metodologi sistematis." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⬆️</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 21 · ⬆️</div>
+  <h1>Privilege Escalation</h1>
+  <p class="mh-desc">Mendapat shell adalah awal, bukan akhir — biasanya kamu masuk sebagai user biasa. Privilege escalation adalah seni naik ke admin/SYSTEM/root lewat misconfiguration, SUID, sudo, cron, service, dan token. Salah satu skill paling diuji di CTF &amp; OSCP.</p>
+</header>
+
+<div class="module-content">
+
+  <div class="info-box danger">
+    <div class="info-box-title">🚨 Etika</div>
+    <p>Latihan hanya di lab sendiri (Metasploitable, HackTheBox, TryHackMe, picoCTF).</p>
+  </div>
+
+  <h2>1. Pengantar Privilege Escalation</h2>
+  <p><strong>Privilege escalation (privesc)</strong> = naik dari user dengan hak terbatas menjadi user dengan hak lebih tinggi (root di Linux, SYSTEM/Admin di Windows). Dua arah:</p>
+  <ul>
+    <li><strong>Vertical</strong> — naik level (user biasa → admin).</li>
+    <li><strong>Horizontal</strong> — pindah ke user lain di level sama (misal user A → user B yang punya akses lebih).</li>
+  </ul>
+
+  <h2>2. Enumeration: Checklist Awal</h2>
+  <p>Sebelum eksploitasi, <strong>enumerate dulu</strong> — kumpulkan info sebanyak mungkin:</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — enumerasi Linux</span><button class="code-copy">📋 Copy</button></div><pre>whoami; id                  # siapa kita, grup apa
+uname -a                    # versi kernel (cek kernel exploit)
+cat /etc/os-release         # distro & versi
+sudo -l                     # apa yang bisa dijalankan dengan sudo?
+find / -perm -4000 2>/dev/null   # cari SUID binaries
+ls -la /etc/cron*           # cron jobs
+cat /etc/passwd; cat /etc/shadow  # user & hash (kalau bisa)</pre></div>
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Tool Otomatis</div>
+    <p><strong>LinPEAS</strong> (Linux) dan <strong>WinPEAS</strong> (Windows) otomatis memindai ratusan vektor privesc sekaligus — jalankan dulu, baca hasilnya, baru gali manual.</p>
+  </div>
+
+  <h2>3. Vektor PrivEsc Linux</h2>
+  <table class="spec-table">
+    <tr><th>Vektor</th><th>Cara Eksploitasi</th></tr>
+    <tr><td>SUID binary</td><td class="ok">Binary ber-SUID root yang bisa dieksploitasi (cek GTFOBins)</td></tr>
+    <tr><td>sudo misconfig</td><td class="ok"><code class="inline">sudo -l</code> menunjukkan perintah yang bisa dijalankan tanpa password</td></tr>
+    <tr><td>Cron job</td><td class="ok">Script cron yang writable / memanggil path relatif</td></tr>
+    <tr><td>Kernel exploit</td><td class="ok">Kernel usang → exploit (DirtyCow, dll)</td></tr>
+    <tr><td>Writable /etc/passwd</td><td class="ok">Tambahkan user baru dengan UID 0 (root)</td></tr>
+    <tr><td>Capabilities</td><td class="ok">Binary dengan cap berbahaya (cap_setuid, dll)</td></tr>
+  </table>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — contoh eksploitasi SUID (find)</span><button class="code-copy">📋 Copy</button></div><pre># Misal `find` punya SUID root. GTFOBins memberi payload:
+find . -exec /bin/sh -p \; -quit
+# -p menjaga euid tetap root → dapat shell root</pre></div>
+
+  <h2>4. Vektor PrivEsc Windows</h2>
+  <table class="spec-table">
+    <tr><th>Vektor</th><th>Cara Eksploitasi</th></tr>
+    <tr><td>Token impersonation</td><td class="ok">Meniru token proses ber-hak tinggi (misal SeImpersonatePrivilege → Potato attacks)</td></tr>
+    <tr><td>Service misconfig</td><td class="ok">Service yang writable / unquoted path → ganti binary</td></tr>
+    <tr><td>AlwaysInstallElevated</td><td class="ok">Installer .msi berjalan sebagai SYSTEM</td></tr>
+    <tr><td>Registry / scheduled task</td><td class="ok">Task terjadwal dengan hak tinggi &amp; path writable</td></tr>
+    <tr><td>Credential dump</td><td class="ok">Mimikatz ambil hash/token dari LSASS</td></tr>
+  </table>
+
+  <h2>5. Tools Bantu</h2>
+  <ul>
+    <li><strong>LinPEAS / WinPEAS</strong> — enumerasi otomatis paling lengkap.</li>
+    <li><strong>GTFOBins</strong> — database cara abuse binary Linux (SUID/sudo).</li>
+    <li><strong>LOLBAS</strong> — versi Windows (Living Off The Land Binaries).</li>
+    <li><strong>Mimikatz</strong> — dump kredensial/token Windows.</li>
+  </ul>
+
+  <h2>6. Metodologi yang Sistematis</h2>
+  <ol>
+    <li><strong>Enumerate luas</strong> — jalankan LinPEAS/WinPEAS, baca SEMUA output.</li>
+    <li><strong>Prioritaskan yang murah</strong> — sudo -l, SUID, writable file dulu (cepat &amp; sering berhasil).</li>
+    <li><strong>Periksa versi</strong> — kernel/OS/service usang → cari exploit CVE.</li>
+    <li><strong>Gali konteks</strong> — jangan cuma andalkan tool; pahami kenapa vektor itu bisa dieksploitasi.</li>
+    <li><strong>Dokumentasikan</strong> — catat apa yang dicoba (untuk laporan &amp; belajar).</li>
+  </ol>
+
+  <h2>7. Tutorial Praktik</h2>
+  <ol>
+    <li>Di VM Linux lab, buat skenario: binary SUID, sudo misconfig, cron writable.</li>
+    <li>Latih tiap vektor sampai dapat root.</li>
+    <li>Kerjakan box privesc di <strong>TryHackMe</strong> (Linux Privesc / Windows Privesc rooms).</li>
+  </ol>
+
+  <h2>8. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>GTFOBins</strong> — <code class="inline">https://gtfobins.github.io</code></li>
+    <li><strong>LOLBAS</strong> — <code class="inline">https://lolbas-project.github.io</code></li>
+    <li><strong>PEASS-ng</strong> — <code class="inline">https://github.com/peass-ng/PEASS-ng</code></li>
+  </ul>
+
+
+  <h2>Vektor PrivEsc Lanjutan</h2>
+  <p>Selain vektor umum di atas, beberapa vektor yang sering muncul di CTF &amp; lab:</p>
+  <ul>
+    <li><strong>PATH hijacking</strong> — script memanggil perintah tanpa path absolut → taruh binary jahat di PATH.</li>
+    <li><strong>Docker group</strong> — user anggota grup docker bisa mount host filesystem → root.</li>
+    <li><strong>NFS no_root_squash</strong> — share NFS yang tidak membatasi root → escalate lewat file SUID.</li>
+    <li><strong>Wildcard injection</strong> — cron memakai <code class="inline">tar *</code> → flag tar bisa dieksploitasi.</li>
+    <li><strong>Writable systemd unit</strong> — edit unit service untuk jalankan payload sebagai root.</li>
+  </ul>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — contoh eksploitasi docker group</span><button class="code-copy">📋 Copy</button></div><pre># User di grup docker bisa jalankan:
+docker run -v /:/mnt -it alpine chroot /mnt sh
+# → akses root ke seluruh host filesystem</pre></div>
+
+  <h2>Deteksi &amp; Pencegahan PrivEsc</h2>
+  <p>Dari sisi defender, cegah privesc dengan:</p>
+  <ul>
+    <li><strong>Least privilege</strong> — jangan beri sudo/SUID lebih dari yang dibutuhkan.</li>
+    <li><strong>Patch rutin</strong> — kernel &amp; service usang adalah pintu exploit.</li>
+    <li><strong>Audit SUID &amp; file writable</strong> secara berkala (LinPEAS bisa dipakai untuk audit).</li>
+    <li><strong>Hardening sudoers</strong> — batasi perintah, matikan <code class="inline">NOPASSWD</code> yang tak perlu.</li>
+    <li><strong>Monitoring</strong> — deteksi perubahan permission &amp; aktivitas anomali.</li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="21-privesc" id="quiz21">
+    <h3>📝 Kuis Modul 21</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Naik dari user biasa menjadi admin/root disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> Horizontal escalation</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> Vertical escalation</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> Lateral movement</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> Persistence</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Perintah Linux untuk melihat apa yang bisa dijalankan dengan sudo adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> whoami</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> sudo -l</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> uname -a</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> ls -la</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Database cara meng-abuse binary Linux (SUID/sudo) untuk naik ke root adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> GTFOBins</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> Shodan</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> Burp Suite</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> Wireshark</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. Tool enumerasi privesc otomatis untuk Windows adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> LinPEAS</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> WinPEAS</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> nmap</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> sqlmap</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Binary Linux dengan bit SUID berarti binary itu…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> Dijalankan dengan hak pemilik file (sering root)</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> Tidak bisa dieksekusi</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> Selalu aman</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> Hanya bisa dijalankan root</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="20-metasploit.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Exploitation &amp; Metasploit</span></a>
+    <a href="22-password-attacks.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Password Attacks</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 21. Lanjut ke Modul 22 untuk Password Attacks.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz21', ['b', 'b', 'a', 'b', 'a']);
+  initCompleteButton('21-privesc');
+</script>
+</body>
+</html>

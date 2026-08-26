@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 17: Network Security — CyberSec Academy</title>
+  <meta name="description" content="Modul 17: Network Security — firewall (stateful/next-gen), IDS vs IPS, VPN & tunneling (IPsec/SSL), segmentasi & DMZ, dan hardening jaringan." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧱</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 17 · 🧱</div>
+  <h1>Network Security</h1>
+  <p class="mh-desc">Jaringan adalah medan perang pertama. Kuasai firewall (stateful &amp; next-gen), IDS vs IPS, VPN &amp; tunneling (IPsec/SSL), segmentasi &amp; DMZ, dan cara meng-hardening jaringan agar musuh sulit masuk &amp; bergerak.</p>
+</header>
+
+<div class="module-content">
+
+  <h2>1. Pengantar Network Security</h2>
+  <p>Network security melindungi <strong>integritas, kerahasiaan, dan ketersediaan</strong> data saat melintas di jaringan. Pilar utamanya: <strong>firewall</strong> (filter), <strong>IDS/IPS</strong> (deteksi/blokir intrusi), <strong>VPN</strong> (tunnel aman), dan <strong>segmentasi</strong> (batasi pergerakan).</p>
+
+  <h2>2. Firewall: Penjaga Gerbang</h2>
+  <p>Firewall menyaring traffic berdasarkan <strong>aturan (rules)</strong>. Generasinya:</p>
+  <table class="net-table">
+    <tr><th>Jenis</th><th>Cara Kerja</th><th>Kelebihan/Kekurangan</th></tr>
+    <tr><td>Packet-filtering</td><td>Filter per paket (IP/port)</td><td>Cepat, tapi tak paham konteks koneksi</td></tr>
+    <tr><td>Stateful</td><td>Lacak status koneksi (TCP handshake)</td><td>Paham koneksi sah vs tak sah</td></tr>
+    <tr><td>Next-gen (NGFW)</td><td>+ inspeksi aplikasi (DPI), IDS/IPS, threat intel</td><td>Sadar aplikasi &amp; ancaman</td></tr>
+    <tr><td>WAF</td><td>Khusus traffic web (HTTP)</td><td>Blokir SQLi/XSS di layer aplikasi</td></tr>
+  </table>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — contoh aturan iptables (stateful)</span><button class="code-copy">📋 Copy</button></div><pre># Default policy: tolak semua, izinkan yang jelas
+iptables -P INPUT DROP
+iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+iptables -A INPUT -p tcp --dport 22 -j ACCEPT   # izinkan SSH
+iptables -A INPUT -p tcp --dport 443 -j ACCEPT  # izinkan HTTPS</pre></div>
+
+  <h2>3. IDS vs IPS</h2>
+  <p>Keduanya memantau traffic untuk menemukan aktivitas mencurigakan — bedanya di <strong>tindakan</strong>:</p>
+  <table class="spec-table">
+    <tr><th></th><th>IDS (Detection)</th><th>IPS (Prevention)</th></tr>
+    <tr><td>Posisi</td><td class="ok">Out-of-band (hanya melihat)</td><td class="ok">Inline (dilewati traffic)</td></tr>
+    <tr><td>Tindakan</td><td class="ok">Alert saja</td><td class="ok">Blokir otomatis</td></tr>
+    <tr><td>Kelebihan</td><td class="ok">Tak menambah latency</td><td class="ok">Mencegah langsung</td></tr>
+    <tr><td>Risiko</td><td class="ok">Butuh respon manual</td><td class="ok">False positive = blokir traffic sah</td></tr>
+  </table>
+  <p>Metode deteksi: <strong>signature-based</strong> (cocokkan pola serangan dikenal) vs <strong>anomaly-based</strong> (deteksi penyimpangan dari baseline normal). Yang pertama akurat tapi buta terhadap serangan baru; yang kedua bisa deteksi hal baru tapi rawan false positive.</p>
+
+  <h2>4. VPN &amp; Tunneling</h2>
+  <p><strong>VPN</strong> membuat terowongan terenkripsi di atas jaringan publik. Dua tipe utama:</p>
+  <ul>
+    <li><strong>IPsec</strong> — bekerja di layer 3 (IP), ideal untuk site-to-site (menghubungkan dua kantor).</li>
+    <li><strong>SSL/TLS VPN</strong> — bekerja di layer aplikasi, ideal untuk remote access (karyawan dari mana saja).</li>
+    <li><strong>WireGuard</strong> — modern, ringan, cepat, dan lebih sederhana dari IPsec.</li>
+  </ul>
+  <p>Selain VPN, ada <strong>tunneling protokol lain</strong> (SSH tunnel, GRE) — intinya sama: bungkus traffic agar aman melewati jaringan tak tepercaya.</p>
+
+  <h2>5. Segmentasi &amp; DMZ</h2>
+  <p><strong>Segmentasi</strong> membagi jaringan menjadi zona-zona terpisah (via VLAN), sehingga bila satu zona dibobol, musuh <strong>tidak bebas bergerak</strong> ke zona lain. <strong>DMZ</strong> (demilitarized zone) adalah zona khusus untuk server yang diekspos ke publik (web, mail) — terisolasi dari jaringan internal.</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">topologi — segmentasi 3 zona</span><button class="code-copy">📋 Copy</button></div><pre>Internet → [Firewall] → DMZ (web server, publik)
+                    └→ Internal (database, PC karyawan)
+                    └→ Management (admin, monitoring)
+
+# Aturan: Internet boleh akses DMZ, tapi TIDAK boleh langsung ke Internal.
+# Internal boleh akses Internet, DMZ boleh akses DB (hanya port tertentu).</pre></div>
+
+  <h2>6. Hardening Jaringan</h2>
+  <ul>
+    <li><strong>Matikan service &amp; port tak terpakai</strong> (Telnet, FTP plaintext).</li>
+    <li><strong>Patch rutin</strong> perangkat jaringan (router, switch, firewall).</li>
+    <li><strong>Ganti default credential</strong> &amp; pakai manajemen out-of-band.</li>
+    <li><strong>802.1X / NAC</strong> — hanya perangkat sah yang boleh join jaringan.</li>
+    <li><strong>Disable protocol lemah</strong> (SNMP v1/v2, HTTP admin panel).</li>
+    <li><strong>Logging terpusat</strong> — kirim log ke SIEM, jangan hanya lokal.</li>
+  </ul>
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Prinsip: Least Privilege untuk Jaringan</div>
+    <p>Sama seperti akses user, <strong>network flow</strong> juga harus least privilege: hanya izinkan koneksi yang benar-benar dibutuhkan antar zona. Default-nya <em>deny</em>, bukan <em>allow</em>.</p>
+  </div>
+
+  <h2>7. Tutorial Praktik</h2>
+  <ol>
+    <li>Bangun lab dengan pfSense/OPNsense di VirtualBox sebagai firewall.</li>
+    <li>Buat 3 zona (WAN, DMZ, LAN) dan atur rules antar zona.</li>
+    <li>Pasang Suricata/Snort sebagai IDS, uji deteksi dengan lalu lintas berbahaya (di lab).</li>
+    <li>Coba buat VPN WireGuard/OpenVPN, konek dari "luar".</li>
+  </ol>
+
+  <h2>8. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>pfSense</strong> — <code class="inline">https://www.pfsense.org</code></li>
+    <li><strong>Suricata IDS</strong> — <code class="inline">https://suricata.io</code></li>
+    <li><strong>NIST SP 800-41 (Firewalls)</strong> — <code class="inline">https://csrc.nist.gov/pubs/sp/800/41/r1/final</code></li>
+  </ul>
+
+
+  <h2>Evasion &amp; Network Monitoring</h2>
+  <p>Penyerang berusaha <strong>menghindari deteksi</strong> — defender harus tahu triknya agar tidak terkecoh:</p>
+  <ul>
+    <li><strong>Fragmentasi paket</strong> — memecah payload agar lolos IDS signature.</li>
+    <li><strong>Enkripsi (HTTPS/SSH)</strong> — traffic berbahaya tersembunyi di tunnel sah.</li>
+    <li><strong>Traffic shaping</strong> — memperlambat serangan agar tak memicu threshold.</li>
+    <li><strong>Protocol tunneling</strong> — DNS/ICMP tunneling untuk bypass filter.</li>
+  </ul>
+  <p>Karena itu, monitoring jaringan butuh <strong>NetFlow/sFlow</strong> (analisis pola traffic), <strong>TLS interception</strong> (di lingkungan yang sah), dan korelasi ke <strong>SIEM</strong>. Deteksi berbasis <strong>perilaku/anomali</strong> melengkapi deteksi berbasis signature — keduanya dibutuhkan.</p>
+
+  <h2>Zero Trust Network Access (ZTNA)</h2>
+  <p>Evolusi dari model "perimeter" ke <strong>Zero Trust</strong> (lihat Modul 13): tidak ada yang dipercaya otomatis hanya karena berada di jaringan internal. ZTNA menerapkannya di level jaringan:</p>
+  <ul>
+    <li>Akses <strong>per-aplikasi</strong>, bukan per-jaringan.</li>
+    <li>Verifikasi identitas + perangkat <strong>sebelum</strong> mengizinkan akses.</li>
+    <li><strong>Micro-segmentation</strong> — setiap workload terisolasi.</li>
+    <li>Asumsi <em>breach</em> — pantau pergerakan lateral terus-menerus.</li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="17-network-security" id="quiz17">
+    <h3>📝 Kuis Modul 17</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Firewall yang melacak status koneksi (TCP handshake) disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> Packet-filtering</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> Stateful</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> WAF</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> Proxy</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Perbedaan utama IPS dibanding IDS adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> IPS hanya alert, IDS memblokir</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> IPS memblokir otomatis (inline), IDS hanya mendeteksi</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> Tidak ada beda</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> IPS lebih lambat dari IDS</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Zona terisolasi untuk server yang diekspos ke publik disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> VLAN</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> DMZ</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> NAT</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> VPN</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. VPN yang ideal untuk remote access (karyawan dari mana saja) adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> SSL/TLS VPN</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> IPsec site-to-site</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> VLAN trunking</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> ARP</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Prinsip network security yang hanya mengizinkan koneksi yang benar-benar dibutuhkan antar zona adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> Fail open</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> Least privilege (default deny)</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> Flat network</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> Broadcast semua port</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="16-owasp.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Web Security &amp; OWASP</span></a>
+    <a href="18-wireless-security.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Wireless Security</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 17. Lanjut ke Modul 18 untuk Wireless Security.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz17', ['b', 'b', 'b', 'a', 'b']);
+  initCompleteButton('17-network-security');
+</script>
+</body>
+</html>

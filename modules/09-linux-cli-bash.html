@@ -192,7 +192,7 @@ grep -iE "failed|denied" auth.log   # login gagal/ditolak (case-insensitive)</pr
 
   <div class="quiz-container" data-slug="09-linux-cli-bash" id="quiz09">
     <h3>📝 Kuis Modul 9</h3>
-    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+    <p class="quiz-intro">Jawab 10 soal berikut (minimal 6 benar / 60% untuk lulus).</p>
 
     <div class="quiz-question">
       <div class="q-text">1. Simbol untuk mengalirkan output satu perintah ke perintah berikutnya adalah…</div>
@@ -234,6 +234,46 @@ grep -iE "failed|denied" auth.log   # login gagal/ditolak (case-insensitive)</pr
       <label class="quiz-option"><input type="radio" name="q5" value="d"> grep -r SUID /</label>
     </div>
 
+    <div class="quiz-question">
+      <div class="q-text">6. Perintah untuk menampilkan 10 baris terakhir file log adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q6" value="a"> head -n 10</label>
+      <label class="quiz-option"><input type="radio" name="q6" value="b"> tail -n 10</label>
+      <label class="quiz-option"><input type="radio" name="q6" value="c"> cat -10</label>
+      <label class="quiz-option"><input type="radio" name="q6" value="d"> more -10</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">7. Perintah <code class="inline">chmod 755 file</code> memberikan permission…</div>
+      <label class="quiz-option"><input type="radio" name="q7" value="a"> rwxr-xr-x</label>
+      <label class="quiz-option"><input type="radio" name="q7" value="b"> rw-r--r--</label>
+      <label class="quiz-option"><input type="radio" name="q7" value="c"> rwxrwxrwx</label>
+      <label class="quiz-option"><input type="radio" name="q7" value="d"> r--r--r--</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">8. Untuk menjalankan perintah di background (terminal tetap bisa dipakai), tambahkan simbol…</div>
+      <label class="quiz-option"><input type="radio" name="q8" value="a"> &amp;&amp;</label>
+      <label class="quiz-option"><input type="radio" name="q8" value="b"> |</label>
+      <label class="quiz-option"><input type="radio" name="q8" value="c"> &amp;</label>
+      <label class="quiz-option"><input type="radio" name="q8" value="d"> &gt;</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">9. Variabel lingkungan yang menyimpan daftar direktori untuk mencari perintah adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q9" value="a"> HOME</label>
+      <label class="quiz-option"><input type="radio" name="q9" value="b"> PATH</label>
+      <label class="quiz-option"><input type="radio" name="q9" value="c"> SHELL</label>
+      <label class="quiz-option"><input type="radio" name="q9" value="d"> USER</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">10. Perintah sed untuk mengganti semua "foo" menjadi "bar" dalam file adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q10" value="a"> sed 's/foo/bar/g'</label>
+      <label class="quiz-option"><input type="radio" name="q10" value="b"> sed 'g/foo/bar'</label>
+      <label class="quiz-option"><input type="radio" name="q10" value="c"> sed 'foo bar'</label>
+      <label class="quiz-option"><input type="radio" name="q10" value="d"> sed 'replace foo bar'</label>
+    </div>
+
     <button class="quiz-btn">Periksa Jawaban</button>
     <div class="quiz-result"></div>
   </div>
@@ -251,7 +291,7 @@ grep -iE "failed|denied" auth.log   # login gagal/ditolak (case-insensitive)</pr
 
 <script src="../js/app.js"></script>
 <script>
-  initQuiz('quiz09', ['c', 'a', 'b', 'b', 'b']);
+  initQuiz('quiz09', ['c', 'a', 'b', 'b', 'b', 'b', 'a', 'c', 'b', 'a']);
   initCompleteButton('09-linux-cli-bash');
 </script>
 </body>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 15: Kriptografi — CyberSec Academy</title>
+  <meta name="description" content="Modul 15: Kriptografi — hashing vs enkripsi, simetris (AES) vs asimetris (RSA/ECC), Diffie-Hellman, TLS handshake, digital signature & PKI, dan tools openssl." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 15 · 🔑</div>
+  <h1>Kriptografi</h1>
+  <p class="mh-desc">Kriptografi adalah fondasi matematis dari hampir semua keamanan: enkripsi, autentikasi, dan integritas. Pahami beda hashing vs enkripsi, simetris vs asimetris, TLS handshake, PKI, dan cara memakainya dengan openssl.</p>
+</header>
+
+<div class="module-content">
+
+  <h2>1. Pengantar &amp; Tiga Pilar Kriptografi</h2>
+  <p>Kriptografi menjamin tiga hal — sering disebut <strong>CIA</strong>: <strong>Confidentiality</strong> (rahasia, lewat enkripsi), <strong>Integrity</strong> (tidak diubah, lewat hash/MAC), dan <strong>Authentication</strong> (pengirimnya asli, lewat signature). Pahami dulu beda dua konsep yang sering tertukar:</p>
+  <table class="net-table">
+    <tr><th>Konsep</th><th>Reversible?</th><th>Fungsi</th></tr>
+    <tr><td>Hashing</td><td>Tidak (satu arah)</td><td>Integritas &amp; menyimpan password</td></tr>
+    <tr><td>Enkripsi</td><td>Ya (dua arah, butuh kunci)</td><td>Kerahasiaan data</td></tr>
+    <tr><td>Encoding (Base64)</td><td>Ya, tanpa kunci</td><td>Bukan keamanan! Hanya representasi</td></tr>
+  </table>
+
+  <h2>2. Hashing</h2>
+  <p><strong>Hash</strong> adalah fungsi satu arah: input apa pun → output tetap (fixed-length) yang unik. Mengubah 1 bit input menghasilkan hash yang sama sekali berbeda (<em>avalanche effect</em>).</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — hashing dengan openssl</span><button class="code-copy">📋 Copy</button></div><pre>echo -n "password123" | openssl dgst -sha256
+# e5e9fa1ba31ecd1ae84f75caaa474f3a663f05f4...
+
+echo -n "password123" | sha256sum</pre></div>
+  <table class="net-table">
+    <tr><th>Algoritma</th><th>Panjang</th><th>Status</th></tr>
+    <tr><td>MD5</td><td>128 bit</td><td>❌ Rusak — jangan dipakai</td></tr>
+    <tr><td>SHA-1</td><td>160 bit</td><td>❌ Rusak (collision 2017)</td></tr>
+    <tr><td>SHA-256 / SHA-3</td><td>256 bit</td><td>✅ Aman untuk integritas</td></tr>
+    <tr><td>bcrypt / Argon2</td><td>variabel</td><td>✅ Khusus password (lambat &amp; salted)</td></tr>
+  </table>
+  <div class="info-box warning">
+    <div class="info-box-title">⚠️ Jangan Pakai Hash Cepat untuk Password</div>
+    <p>MD5/SHA-256 dirancang <strong>cepat</strong> — penyerang bisa coba miliaran kombinasi per detik di GPU. Untuk password, gunakan hash <strong>lambat + salt</strong> (bcrypt, scrypt, Argon2). <strong>Salt</strong> (nilai acak unik per password) menggagalkan <em>rainbow table</em> dan membuat dua password sama menghasilkan hash berbeda.</p>
+  </div>
+
+  <h2>3. Enkripsi Simetris</h2>
+  <p>Satu kunci dipakai untuk <strong>enkripsi dan dekripsi</strong>. Cepat dan efisien — cocok untuk data besar. Tantangannya: bagaimana membagikan kunci secara aman (key distribution problem).</p>
+  <ul>
+    <li><strong>AES</strong> (Advanced Encryption Standard) — standar modern, kunci 128/192/256 bit.</li>
+    <li><strong>DES / 3DES</strong> — usang, jangan dipakai.</li>
+    <li><strong>ChaCha20</strong> — alternatif cepat untuk perangkat mobile.</li>
+  </ul>
+  <p><strong>Mode operasi</strong> menentukan cara blok disusun. <strong>ECB</strong> (Electronic Codebook) bocor pola data — jangan dipakai. Gunakan <strong>GCM</strong> (Galois/Counter Mode) yang sekaligus memberi autentikasi (AEAD).</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — enkripsi AES-256-GCM</span><button class="code-copy">📋 Copy</button></div><pre># Enkripsi
+openssl enc -aes-256-gcm -in rahasia.txt -out rahasia.enc -pass pass:kunciKuat
+
+# Dekripsi
+openssl enc -d -aes-256-gcm -in rahasia.enc -out rahasia.txt -pass pass:kunciKuat</pre></div>
+
+  <h2>4. Enkripsi Asimetris (Public Key)</h2>
+  <p>Memakai <strong>sepasang kunci</strong>: kunci publik (bisa dibagikan) dan kunci privat (rahasia). Apa yang dienkripsi kunci publik hanya bisa dibuka kunci privat, dan sebaliknya. Lebih lambat — biasanya dipakai untuk <strong>pertukaran kunci</strong>, bukan data besar.</p>
+  <ul>
+    <li><strong>RSA</strong> — klasik, berbasis kesulitan faktorisasi bilangan besar. Kunci umum 2048/4096 bit.</li>
+    <li><strong>ECC</strong> (Elliptic Curve Cryptography) — kunci lebih pendek tapi setara kuat (misal ECC 256 ≈ RSA 3072).</li>
+    <li><strong>Diffie-Hellman (DH)</strong> — bukan enkripsi, tapi protokol untuk <strong>menyepakati kunci bersama</strong> di saluran publik.</li>
+  </ul>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — generate pasangan kunci RSA</span><button class="code-copy">📋 Copy</button></div><pre>openssl genpkey -algorithm RSA -out private.pem -pkeyopt rsa_keygen_bits:2048
+openssl pkey -in private.pem -pubout -out public.pem</pre></div>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Kenapa Asimetris + Simetris?</div>
+    <p>Di TLS, keduanya digabung: <strong>asimetris</strong> dipakai di awal untuk bertukar kunci sesi (menyelesaikan key distribution), lalu <strong>simetris</strong> (AES) dipakai untuk mengenkripsi data sebenarnya (cepat). Ini disebut <em>hybrid encryption</em>.</p>
+  </div>
+
+  <h2>5. TLS/SSL</h2>
+  <p><strong>TLS</strong> (penerus SSL) mengamankan HTTPS, VPN, dan email. Sifatnya: <strong>otentikasi server</strong> (via sertifikat), <strong>kerahasiaan</strong> (enkripsi), dan <strong>integritas</strong> (MAC). Versi aman saat ini: TLS 1.2 dan 1.3 (TLS 1.0/1.1 sudah ditinggalkan).</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — cek sertifikat &amp; versi TLS</span><button class="code-copy">📋 Copy</button></div><pre># Lihat detail sertifikat
+openssl s_client -connect example.com:443 -servername example.com | openssl x509 -noout -subject -dates
+
+# Cek cipher & versi yang didukung
+nmap --script ssl-enum-ciphers -p 443 example.com</pre></div>
+
+  <h2>6. Digital Signature &amp; PKI</h2>
+  <p><strong>Digital signature</strong> = enkripsi hash pesan dengan <strong>kunci privat</strong> pengirim. Penerima memverifikasi dengan kunci publik — menjamin <strong>keaslian &amp; integritas</strong> (non-repudiation).</p>
+  <p><strong>PKI</strong> (Public Key Infrastructure) adalah sistem untuk mengikat kunci publik ke identitas via <strong>sertifikat</strong> yang diterbitkan <strong>CA</strong> (Certificate Authority). Rantai kepercayaan: root CA → intermediate CA → sertifikat situs.</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — tanda tangani &amp; verifikasi file</span><button class="code-copy">📋 Copy</button></div><pre># Tanda tangani (dengan kunci privat)
+openssl dgst -sha256 -sign private.pem -out file.sig dokumen.txt
+
+# Verifikasi (dengan kunci publik)
+openssl dgst -sha256 -verify public.pem -signature file.sig dokumen.txt</pre></div>
+
+  <h2>7. Tools Praktik</h2>
+  <ul>
+    <li><strong>openssl</strong> — swiss-army knife kriptografi (enkripsi, sertifikat, hash, signature).</li>
+    <li><strong>hashcat</strong> — cracking hash dengan GPU (dibahas di Modul 22).</li>
+    <li><strong>GnuPG (gpg)</strong> — enkripsi &amp; tanda tangan email/file.</li>
+    <li><strong>CyberChef</strong> — playground kriptografi berbasis web (encoding, hash, enkripsi).</li>
+  </ul>
+
+  <h2>8. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>Serious Cryptography</strong> — Jean-Philippe Aumasson (No Starch Press).</li>
+    <li><strong>Crypto 101</strong> — <code class="inline">https://www.crypto101.io</code></li>
+    <li><strong>CyberChef</strong> — <code class="inline">https://gchq.github.io/CyberChef/</code></li>
+    <li><strong>OpenSSL docs</strong> — <code class="inline">https://www.openssl.org/docs/</code></li>
+  </ul>
+
+
+  <h2>Serangan terhadap Kriptografi</h2>
+  <p>Kriptografi yang kuat bisa runtuh karena implementasi yang salah. Kenali jenis serangannya:</p>
+  <ul>
+    <li><strong>Brute force</strong> — coba semua kunci; ditangkal dengan kunci panjang.</li>
+    <li><strong>Birthday attack</strong> — eksploitasi tabrakan (collision) pada hash; relevan untuk hash pendek.</li>
+    <li><strong>Known / Chosen-plaintext</strong> — penyerang punya pasangan plaintext-ciphertext untuk memecahkan kunci.</li>
+    <li><strong>Side-channel</strong> — bocor dari timing, daya, atau suara (bukan dari matematika).</li>
+    <li><strong>Downgrade attack</strong> — paksa korban pakai versi protokol lama yang lemah (misal TLS 1.0).</li>
+  </ul>
+  <p>Pelajaran: jangan pernah membuat algoritma sendiri (<em>homebrew crypto</em>). Gunakan library &amp; algoritma yang teruji publik: AES-GCM, XChaCha20-Poly1305, RSA-OAEP, ECDH. Kriptografi yang salah implementasi sering lebih buruk daripada tidak ada sama sekali.</p>
+
+  <h2>Enkripsi At-Rest vs In-Transit</h2>
+  <p>Dua konteks enkripsi yang sering dibingungkan:</p>
+  <table class="net-table">
+    <tr><th>Konteks</th><th>Arti</th><th>Contoh</th></tr>
+    <tr><td>In-transit</td><td>Data saat berpindah (jaringan)</td><td>TLS/HTTPS, IPsec VPN</td></tr>
+    <tr><td>At-rest</td><td>Data saat tersimpan</td><td>Full-disk encryption, AES di database</td></tr>
+  </table>
+  <p>Keduanya sama pentingnya: HTTPS melindungi data saat "berjalan", tapi data di server/database tetap harus dienkripsi agar tak terbaca bila server dicuri atau dibobol. Praktik terbaik: enkripsi <strong>keduanya</strong> + kelola kuncinya dengan aman (KMS/HSM).</p>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="15-kriptografi" id="quiz15">
+    <h3>📝 Kuis Modul 15</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Fungsi satu arah (tidak bisa dibalik) untuk memverifikasi integritas adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> Enkripsi simetris</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> Hashing</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> Base64</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> Digital signature</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Enkripsi yang memakai satu kunci untuk enkripsi &amp; dekripsi disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> Asimetris</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> Simetris</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> Hashing</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> PKI</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Untuk menyimpan password dengan aman, algoritma yang tepat adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> MD5</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> SHA-1</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> bcrypt / Argon2 (lambat + salted)</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> Base64</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. Protokol yang memungkinkan dua pihak menyepakati kunci bersama lewat saluran publik adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> AES</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> Diffie-Hellman</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> SHA-256</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> Base64</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Digital signature dibuat dengan mengenkripsi hash pesan menggunakan…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> Kunci publik pengirim</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> Kunci privat pengirim</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> Password penerima</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> Kunci sesi simetris</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="14-grc-compliance.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">GRC &amp; Compliance</span></a>
+    <a href="16-owasp.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Web Security &amp; OWASP</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 15. Lanjut ke Modul 16 untuk Web Security &amp; OWASP.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz15', ['b', 'b', 'c', 'b', 'b']);
+  initCompleteButton('15-kriptografi');
+</script>
+</body>
+</html>

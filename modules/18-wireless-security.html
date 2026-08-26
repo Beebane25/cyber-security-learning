@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 18: Wireless Security — CyberSec Academy</title>
+  <meta name="description" content="Modul 18: Keamanan WiFi — WPA2/WPA3, handshake capture, deauth, PMKID, evil twin, aircrack-ng, dan hardening jaringan nirkabel." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📶</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 18 · 📶</div>
+  <h1>Wireless Security</h1>
+  <p class="mh-desc">WiFi ada di mana-mana — dan sering jadi pintu masuk paling lemah. Kuasai standar WPA2/WPA3, teknik serangan nirkabel (deauth, handshake capture, PMKID, evil twin), tool aircrack-ng, dan cara mengamankan jaringan wireless.</p>
+</header>
+
+<div class="module-content">
+
+  <div class="info-box danger">
+    <div class="info-box-title">🚨 Etika &amp; Legalitas</div>
+    <p>Semua serangan wireless hanya boleh diuji pada jaringan <strong>milik sendiri</strong> atau lab yang diizinkan. Meng-crack WiFi tetangga tanpa izin adalah tindak pidana di hampir semua negara, termasuk Indonesia.</p>
+  </div>
+
+  <h2>1. Mengapa Wireless Rentan</h2>
+  <p>Berbeda dengan kabel, sinyal radio <strong>menyebar melewati tembok</strong> dan bisa ditangkap siapa pun dalam jangkauan. Penyerang tidak perlu akses fisik — cukup berada dalam radius sinyal. Ini membuat wireless membutuhkan lapisan enkripsi &amp; autentikasi yang kuat.</p>
+  <ul>
+    <li>Fisik tidak terbatas → siapa pun bisa "mendengar" (sniffing).</li>
+    <li>Klien sering terhubung otomatis → rawan <em>evil twin</em>.</li>
+    <li>Perangkat IoT rumahan sering pakai konfigurasi lemah.</li>
+  </ul>
+
+  <h2>2. Standar &amp; Evolusi Keamanan WiFi</h2>
+  <table class="net-table">
+    <tr><th>Protokol</th><th>Tahun</th><th>Status</th></tr>
+    <tr><td>WEP</td><td>1999</td><td>❌ Rusak total (RC4 lemah, IV kecil) — crack dalam hitungan menit.</td></tr>
+    <tr><td>WPA</td><td>2003</td><td>❌ Usang (TKIP) — digantikan WPA2.</td></tr>
+    <tr><td>WPA2</td><td>2004</td><td>⚠️ Masih umum, tapi ada KRACK (2017) &amp; PMKID.</td></tr>
+    <tr><td>WPA3</td><td>2018</td><td>✅ Standar modern — SAE handshake, forward secrecy.</td></tr>
+  </table>
+  <p>Standar radio 802.11 juga berevolusi: a/b/g → n → ac (Wi-Fi 5) → ax (Wi-Fi 6) → be (Wi-Fi 7). Versi radio <strong>tidak sama</strong> dengan protokol keamanan (WPA2/WPA3) — keduanya bisa dikombinasikan.</p>
+
+  <h2>3. Cara Kerja Autentikasi WPA2/WPA3</h2>
+  <p><strong>WPA2-Personal (PSK)</strong> memakai <em>4-way handshake</em> untuk menyepakati kunci sesi dari password bersama. Titik lemahnya: handshake bisa ditangkap, lalu password di-crack <strong>offline</strong> (brute force / dictionary) — secepat kemampuan GPU.</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">konsep — alur 4-way handshake</span><button class="code-copy">📋 Copy</button></div><pre>Client (STA)                Access Point (AP)
+    | ---- (1) ANonce ------> |
+    | <---- (2) SNonce + MIC - |
+    | ---- (3) GTK + MIC ----> |
+    | <---- (4) ACK ---------- |
+
+# PMK (Pairwise Master Key) diturunkan dari PSK (password).
+# PMKID & EAPOL frame inilah yang dipakai untuk crack offline.</pre></div>
+  <p><strong>WPA3</strong> mengganti PSK dengan <strong>SAE (Simultaneous Authentication of Equals)</strong> — handshake "Dragonfly" yang kebal terhadap dictionary attack offline, plus <em>forward secrecy</em>.</p>
+
+  <h2>4. Serangan Wireless yang Umum</h2>
+  <table class="spec-table">
+    <tr><th>Serangan</th><th>Teknik</th><th>Dampak</th></tr>
+    <tr><td>Deauthentication</td><td class="ok">Kirim frame deauth palsu</td><td class="ok">Paksa klien reconnect → tangkap handshake</td></tr>
+    <tr><td>Handshake Capture</td><td class="ok">Tangkap 4-way handshake</td><td class="ok">Crack password offline</td></tr>
+    <tr><td>PMKID Attack</td><td class="ok">Ambil PMKID dari AP</td><td class="ok">Crack tanpa perlu klien terhubung</td></tr>
+    <tr><td>Evil Twin / Rogue AP</td><td class="ok">AP palsu dengan SSID sama</td><td class="ok">Curi kredensial (phishing captive portal)</td></tr>
+    <tr><td>KRACK</td><td class="ok">Reinstall kunci nonce</td><td class="ok">Dekripsi traffic WPA2 (patched 2017)</td></tr>
+    <tr><td>WPS PIN Brute</td><td class="ok">Tebak 8-digit PIN WPS</td><td class="ok">Ambil PSK tanpa crack handshake</td></tr>
+  </table>
+
+  <h2>5. Tool: Aircrack-ng Suite</h2>
+  <p>Toolkit standar audit wireless di Kali Linux:</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — alur serangan WPA2</span><button class="code-copy">📋 Copy</button></div><pre># 1. Aktifkan monitor mode
+sudo airmon-ng start wlan0
+
+# 2. Scan jaringan sekitar
+sudo airodump-ng wlan0mon
+
+# 3. Target satu AP + tangkap handshake
+sudo airodump-ng -c 6 --bssid AA:BB:CC:DD:EE:FF -w capture wlan0mon
+
+# 4. (Terminal lain) Deauth klien agar reconnect → handshake tertangkap
+sudo aireplay-ng --deauth 10 -a AA:BB:CC:DD:EE:FF wlan0mon
+
+# 5. Crack handshake dengan wordlist
+sudo aircrack-ng capture-01.cap -w /usr/share/wordlists/rockyou.txt</pre></div>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — crack WPA lebih cepat dengan hashcat (GPU)</span><button class="code-copy">📋 Copy</button></div><pre># Konversi capture ke format hashcat (mode 22000)
+hcxpcapngtool capture-01.cap -o hash.22000
+
+# Crack pakai GPU
+hashcat -m 22000 hash.22000 /usr/share/wordlists/rockyou.txt</pre></div>
+
+  <h2>6. Bluetooth &amp; NFC (Pengantar)</h2>
+  <p>Selain WiFi, protokol nirkabel jarak dekat juga punya risiko:</p>
+  <ul>
+    <li><strong>Bluejacking</strong> — kirim pesan tak diundang ke perangkat Bluetooth.</li>
+    <li><strong>Bluesnarfing</strong> — akses data tanpa izin via Bluetooth.</li>
+    <li><strong>BlueBorne</strong> — exploit jarak jauh tanpa pairing (2017).</li>
+    <li><strong>NFC</strong> — rawan <em>relay attack</em> dan <em>skimming</em> kartu contactless.</li>
+  </ul>
+
+  <h2>7. Hardening Jaringan Wireless</h2>
+  <table class="spec-table">
+    <tr><th>Rekomendasi</th><th>Alasan</th></tr>
+    <tr><td>Gunakan <strong>WPA3</strong> (atau WPA2-AES minimal)</td><td class="ok">Hindari WEP/WPA/TKIP yang sudah rusak</td></tr>
+    <tr><td><strong>Matikan WPS</strong></td><td class="ok">PIN WPS adalah celah brute force terkenal</td></tr>
+    <tr><td>Password <strong>panjang &amp; acak</strong> (passphrase)</td><td class="ok">Kekuatan WPA-PSK sepenuhnya dari kekuatan password</td></tr>
+    <tr><td>Pisahkan <strong>guest network</strong></td><td class="ok">Isolasi perangkat tamu dari jaringan internal</td></tr>
+    <tr><td>Pakai <strong>802.1X / RADIUS</strong> (enterprise)</td><td class="ok">Kredensial per-user, bukan PSK bersama</td></tr>
+    <tr><td>Update firmware router rutin</td><td class="ok">Patch KRACK &amp; kerentanan firmware</td></tr>
+  </table>
+  <div class="info-box warning">
+    <div class="info-box-title">⚠️ Mitos yang Salah</div>
+    <p><strong>Hide SSID</strong> dan <strong>MAC filtering</strong> TIDAK membuat jaringan aman — keduanya mudah dilewati (probe request membocorkan SSID, MAC bisa di-spoof). Anggap keduanya sekadar pengalih, bukan kontrol keamanan.</p>
+  </div>
+
+  <h2>8. Tutorial Praktik</h2>
+  <ol>
+    <li>Install Kali Linux + adapter WiFi yang mendukung <strong>monitor mode</strong> (misal chipset Atheros/Ralink).</li>
+    <li>Buat lab: router murah yang bisa di-reset, set WPA2 dengan password lemah dari wordlist.</li>
+    <li>Jalankan alur di bagian 5: capture handshake → crack dengan aircrack-ng.</li>
+    <li>Coba PMKID attack (tanpa klien) untuk paham perbedaannya.</li>
+    <li>Latih <strong>hardening</strong>: ganti ke WPA3, matikan WPS, uji ulang apakah serangan masih berhasil.</li>
+  </ol>
+
+  <h2>9. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>Aircrack-ng</strong> — <code class="inline">https://www.aircrack-ng.org</code></li>
+    <li><strong>Wi-Fi Alliance (WPA3)</strong> — <code class="inline">https://www.wi-fi.org/discover-wi-fi/security</code></li>
+    <li><strong>KRACK Attack</strong> — <code class="inline">https://www.krackattacks.com</code></li>
+    <li><strong>Hashcat</strong> — <code class="inline">https://hashcat.net</code></li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="18-wireless-security" id="quiz18">
+    <h3>📝 Kuis Modul 18</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Protokol keamanan WiFi modern yang menggantikan PSK dengan SAE (Dragonfly handshake) adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> WEP</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> WPA</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> WPA2</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> WPA3</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Serangan yang memaksa klien WiFi terputus agar reconnect (untuk menangkap handshake) disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> Evil twin</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> Deauthentication</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> Bluejacking</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> ARP spoofing</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Tool di suite aircrack-ng untuk mengaktifkan monitor mode adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> airodump-ng</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> aireplay-ng</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> airmon-ng</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> airbase-ng</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. Kelemahan utama WPA2-PSK adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> Handshake bisa ditangkap lalu password di-crack offline</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> Tidak punya enkripsi sama sekali</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> Menggunakan RC4</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> Password tersimpan plaintext di router</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. AP palsu dengan SSID yang sama untuk mengelabui korban disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> Rogue AP / Evil Twin</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> WPS PIN</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> PMKID</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> Bluesnarfing</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="17-network-security.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Network Security</span></a>
+    <a href="19-recon-nmap.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Reconnaissance (Nmap)</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 18. Lanjut ke Modul 19 untuk Reconnaissance &amp; Scanning.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz18', ['d', 'b', 'c', 'a', 'a']);
+  initCompleteButton('18-wireless-security');
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
    ProgressManager + Quiz + Copy buttons + Tabs
    ============================================================ */
 
-const TOTAL_MODULES = 25;
+const TOTAL_MODULES = 29;
 
 const ProgressManager = {
   KEY: 'cybersec_learn_progress',

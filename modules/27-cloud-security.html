@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 27: Cloud Security — CyberSec Academy</title>
+  <meta name="description" content="Modul 27: Keamanan cloud AWS/Azure/GCP — shared responsibility model, IAM & least privilege, misconfig, container security (Docker/Kubernetes), dan CSPM." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 27 · ☁️</div>
+  <h1>Cloud Security</h1>
+  <p class="mh-desc">Saat workload pindah ke cloud, model keamanannya berubah total. Pahami shared responsibility model (AWS/Azure/GCP), IAM &amp; least privilege, misconfig yang paling sering dieksploitasi, dan keamanan container (Docker/Kubernetes).</p>
+</header>
+
+<div class="module-content">
+
+  <h2>1. Pengantar &amp; Model Layanan Cloud</h2>
+  <p>Cloud mengubah keamanan dari "kita pegang semua" menjadi <strong>tanggung jawab bersama</strong>. Tiga model layanan utama:</p>
+  <table class="net-table">
+    <tr><th>Model</th><th>Contoh</th><th>Yang kamu kelola</th></tr>
+    <tr><td>IaaS</td><td>AWS EC2, Azure VM, GCP Compute</td><td>OS, runtime, data, aplikasi, network</td></tr>
+    <tr><td>PaaS</td><td>RDS, App Engine, Heroku</td><td>Aplikasi &amp; data</td></tr>
+    <tr><td>SaaS</td><td>Office 365, Salesforce</td><td>Data &amp; akses user</td></tr>
+  </table>
+  <p>Semakin "tinggi" layanan, semakin sedikit yang kamu kelola — tapi <strong>data dan akses</strong> selalu jadi tanggung jawabmu.</p>
+
+  <h2>2. Shared Responsibility Model</h2>
+  <p>Prinsip inti: provider bertanggung jawab atas <strong>"security OF the cloud"</strong> (fisik, hypervisor, infrastruktur), sedangkan kamu atas <strong>"security IN the cloud"</strong> (konfigurasi, data, identitas, aplikasi).</p>
+  <table class="spec-table">
+    <tr><th>Provider</th><th>Provider tanggung jawab</th><th>Kamu tanggung jawab</th></tr>
+    <tr><td>AWS</td><td class="ok">Fisik DC, hardware, hypervisor</td><td class="ok">OS guest, patching, IAM, konfigurasi S3/SG</td></tr>
+    <tr><td>Azure</td><td class="ok">Infrastruktur fisik, host</td><td class="ok">Data, endpoint, akun &amp; identitas, RBAC</td></tr>
+    <tr><td>GCP</td><td class="ok">Infrastruktur, perangkat keras</td><td class="ok">Data, IAM, konfigurasi resource</td></tr>
+  </table>
+  <div class="info-box warning">
+    <div class="info-box-title">⚠️ Kesalahpahaman Umum</div>
+    <p>"Sudah di AWS/Azure/GCP berarti aman" adalah mitos berbahaya. <strong>Mayoritas insiden cloud</strong> terjadi karena <strong>misconfig oleh pelanggan</strong> — bukan karena provider diretas. Kamu tetap harus mengamankan apa yang kamu sewa.</p>
+  </div>
+
+  <h2>3. IAM &amp; Least Privilege</h2>
+  <p><strong>IAM</strong> (Identity &amp; Access Management) adalah jantung keamanan cloud — mengontrol <em>siapa bisa melakukan apa</em> terhadap resource mana.</p>
+  <ul>
+    <li><strong>AWS</strong> — IAM users, roles, policies (JSON); plus S3 bucket policies &amp; resource-based policies.</li>
+    <li><strong>Azure</strong> — Entra ID (dulu Azure AD) + RBAC roles (Owner/Contributor/Reader).</li>
+    <li><strong>GCP</strong> — IAM roles (predefined/custom) dengan format <code class="inline">roles/compute.admin</code>.</li>
+  </ul>
+  <p>Prinsip <strong>least privilege</strong>: beri akses <em>minimum</em> yang dibutuhkan, tidak lebih. Gunakan <strong>roles</strong> (bukan kunci statis), MFA wajib, dan rotasi kredensial.</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">contoh — policy AWS yang TERLALU permisif (misconfig)</span><button class="code-copy">📋 Copy</button></div><pre>{
+  "Effect": "Allow",
+  "Action": "*",          // ← berbahaya: akses semua layanan
+  "Resource": "*"         // ← dan semua resource
+}
+
+# Lebih baik batasi:
+# Action: "s3:GetObject", Resource: "arn:aws:s3:::app-bucket/*"</pre></div>
+
+  <h2>4. Misconfig Cloud yang Paling Sering Dieksploitasi</h2>
+  <table class="spec-table">
+    <tr><th>Misconfig</th><th>Risiko</th><th>Contoh insiden</th></tr>
+    <tr><td>Storage bucket public (S3/Blob/GCS)</td><td class="ok">Data bocor ke publik</td><td class="ok">Capital One (2019), banyak kebocoran S3</td></tr>
+    <tr><td>Security group / NSG terlalu terbuka</td><td class="ok">SSH/RDP terekspos internet</td><td class="ok">Brute force &amp; akses tak sah</td></tr>
+    <tr><td>IAM policy over-permissive</td><td class="ok">Privilege escalation / lateral movement</td><td class="ok">Credential theft → takeover akun</td></tr>
+    <tr><td>Kunci API (access key) bocor di repo</td><td class="ok">Akun diambil alih</td><td class="ok">Mining crypto pakai akun korban</td></tr>
+    <tr><td>Database publik tanpa password</td><td class="ok">Data terekspos</td><td class="ok">Elasticsearch/MongoDB exposed</td></tr>
+  </table>
+
+  <h2>5. Serangan Cloud yang Umum</h2>
+  <ul>
+    <li><strong>Metadata SSRF</strong> — lewat kerentanan SSRF, penyerang baca <code class="inline">169.254.169.254</code> untuk mencuri kredensial IAM instance.</li>
+    <li><strong>Credential stuffing / password spray</strong> — menyerang portal login &amp; API cloud.</li>
+    <li><strong>Lateral movement</strong> — setelah satu resource kena, cari kredensial lain untuk pindah (misal baca metadata, environment variables).</li>
+    <li><strong>Account takeover via API key bocor</strong> — key di git repo/public paste.</li>
+  </ul>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — contoh eksploitasi metadata AWS</span><button class="code-copy">📋 Copy</button></div><pre># Dari dalam instance, cek kredensial IAM yang melekat:
+curl http://169.254.169.254/latest/meta-data/iam/security-credentials/
+
+# Dengan kredensial itu, penyerang bisa memanggil AWS API:
+aws s3 ls   # lihat bucket yang bisa diakses</pre></div>
+
+  <h2>6. Container Security (Docker &amp; Kubernetes)</h2>
+  <p>Container membawa lapisan risiko baru. Fokus keamanan container:</p>
+  <ul>
+    <li><strong>Image security</strong> — scan image untuk kerentanan &amp; malware (Trivy, Grype), pakai base image tepercaya, jangan taruh secret di image.</li>
+    <li><strong>Runtime security</strong> — jangan jalankan container sebagai <code class="inline">root</code>, batasi capabilities, read-only filesystem.</li>
+    <li><strong>Kubernetes</strong> — terapkan <strong>RBAC</strong>, <strong>Network Policies</strong> (isolasi pod), <strong>Pod Security Standards</strong>, dan hindari <code class="inline">privileged: true</code>.</li>
+    <li><strong>Container escape</strong> — eksploitasi untuk keluar dari isolasi container ke host — dicegah dengan hardening runtime.</li>
+  </ul>
+  <div class="code-block"><div class="code-header"><span class="code-lang">yaml — pod Kubernetes yang TIDAK aman</span><button class="code-copy">📋 Copy</button></div><pre>spec:
+  containers:
+  - name: app
+    image: app:latest        # ← tanpa pin/tag spesifik & tanpa scan
+    securityContext:
+      privileged: true       # ← BERBAHAYA: akses penuh host
+      runAsUser: 0           # ← root</pre></div>
+
+  <h2>7. Tooling &amp; Hardening</h2>
+  <ul>
+    <li><strong>CSPM</strong> (Cloud Security Posture Management) — Wiz, Prisma Cloud, AWS Security Hub, Azure Defender, GCP Security Command Center.</li>
+    <li><strong>Logging &amp; monitoring</strong> — AWS CloudTrail, Azure Monitor/Sentinel, GCP Cloud Audit Logs.</li>
+    <li><strong>Secret management</strong> — AWS Secrets Manager, Azure Key Vault, GCP Secret Manager (jangan hardcode secret).</li>
+    <li><strong>Infrastructure as Code scanning</strong> — Checkov, tfsec, Terrascan untuk deteksi misconfig Terraform.</li>
+  </ul>
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Checklist Hardening Cepat</div>
+    <p>MFA di semua akun (terutama root) → matikan akses publik ke storage &amp; DB → least privilege IAM → aktifkan logging/audit → enkripsi data at-rest &amp; in-transit → scan IaC &amp; container image → patch &amp; update.</p>
+  </div>
+
+  <h2>8. Tutorial Praktik</h2>
+  <ol>
+    <li>Buat akun free-tier AWS/Azure/GCP, aktifkan <strong>MFA</strong> dan jangan pakai root untuk kerja harian.</li>
+    <li>Buat S3 bucket, coba set public → sadari betapa mudahnya salah konfigurasi.</li>
+    <li>Latihan dengan <strong>flAWS.cloud</strong> dan <strong>flAWS2</strong> (lab gratis AWS security).</li>
+    <li>Scan Terraform/IaC dengan Checkov, scan image Docker dengan Trivy.</li>
+  </ol>
+
+  <h2>9. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>AWS Security Best Practices</strong> — <code class="inline">https://aws.amazon.com/architecture/security-identity-compliance/</code></li>
+    <li><strong>Azure Well-Architected Security</strong> — <code class="inline">https://learn.microsoft.com/azure/architecture/</code></li>
+    <li><strong>flAWS.cloud</strong> — <code class="inline">http://flaws.cloud</code></li>
+    <li><strong>Kubernetes Security</strong> — <code class="inline">https://kubernetes.io/docs/concepts/security/</code></li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="27-cloud-security" id="quiz27">
+    <h3>📝 Kuis Modul 27</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Dalam shared responsibility model, tanggung jawab PELANGGAN cloud adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> Keamanan fisik data center</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> Hypervisor &amp; hardware</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> Konfigurasi resource, data, IAM, dan aplikasi (security IN the cloud)</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> Patch sistem operasi host</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Prinsip memberi akses minimum yang dibutuhkan user/role disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> Defense in depth</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> Least privilege</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> Zero trust</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> Fail open</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Penyebab TERBANYAK insiden keamanan cloud adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> Provider cloud diretas</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> Misconfig oleh pelanggan (storage public, IAM permisif)</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> Kerentanan hardware</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> DDoS</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. Endpoint metadata AWS yang sering jadi target SSRF adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> 127.0.0.1</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> 192.168.1.1</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> 169.254.169.254</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> 10.0.0.1</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Kontrol Kubernetes yang membatasi komunikasi antar pod adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> Network Policy</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> IAM Role</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> Security Group</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> Web Application Firewall</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="26-incident-response.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Incident Response</span></a>
+    <a href="28-iot.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">IoT Security</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 27. Lanjut ke Modul 28 untuk IoT Security.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz27', ['c', 'b', 'b', 'c', 'a']);
+  initCompleteButton('27-cloud-security');
+</script>
+</body>
+</html>

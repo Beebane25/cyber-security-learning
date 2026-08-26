@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 25: Threat Intelligence &amp; MITRE ATT&amp;CK — CyberSec Academy</title>
+  <meta name="description" content="Modul 25: Threat intelligence, Cyber Kill Chain, MITRE ATT&CK framework, Diamond Model, IOC vs IOA, dan cara memetakan deteksi ke TTP musuh." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 25 · 🧭</div>
+  <h1>Threat Intelligence &amp; MITRE ATT&amp;CK</h1>
+  <p class="mh-desc">Dari "bereaksi terhadap serangan" menjadi "mengantisipasi musuh": pahami cara mengumpulkan intelijen ancaman, memodelkan perilaku penyerang lewat Cyber Kill Chain &amp; MITRE ATT&amp;CK, dan memetakan deteksi ke TTP. Fondasi SOC analyst dan threat hunter.</p>
+</header>
+
+<div class="module-content">
+
+  <h2>1. Apa itu Threat Intelligence?</h2>
+  <p><strong>Threat intelligence</strong> adalah pengetahuan berbasis bukti tentang ancaman — mencakup konteks, mekanisme, indikator, implikasi, dan saran tindak lanjut. Bedanya dengan sekadar "data": intelijen memberi <strong>konteks yang bisa dipakai untuk keputusan</strong>.</p>
+  <table class="net-table">
+    <tr><th>Jenis</th><th>Konsumen</th><th>Contoh</th></tr>
+    <tr><td><strong>Strategic</strong></td><td>Board / CISO</td><td>Tren serangan, lanskap ancaman industri, dampak bisnis.</td></tr>
+    <tr><td><strong>Tactical</strong></td><td>Defender / SOC</td><td>TTP musuh (cara mereka beroperasi).</td></tr>
+    <tr><td><strong>Operational</strong></td><td>Threat hunter / IR</td><td>Detail kampanye tertentu, atribusi kelompok.</td></tr>
+    <tr><td><strong>Technical</strong></td><td>Alat deteksi</td><td>IOC: hash malware, IP, domain, pola YARA.</td></tr>
+  </table>
+
+  <h2>2. Pyramid of Pain</h2>
+  <p>Konsep dari David Bianco yang menjelaskan <strong>seberapa sulit musuh mengganti indikator</strong> saat kita deteksi dan blokir:</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">tingkatan — paling murah → paling menyakitkan bagi musuh</span><button class="code-copy">📋 Copy</button></div><pre>  ▲ TTPs (Tactics, Techniques, Procedures)   ← PALING menyakitkan, sulit diubah
+  │ Tools (software yang dipakai)
+  │ Network / Host Artifacts (jejak aktivitas)
+  │ Domain Names
+  │ IP Addresses
+  ▼ Hash Values (MD5/SHA256 file)             ← mudah diganti (ubah 1 byte = hash baru)</pre></div>
+  <p>Prinsipnya: deteksi berbasis <strong>hash/IP</strong> mudah dilewati (musuh tinggal ganti). Deteksi berbasis <strong>TTP</strong> memaksa musuh mengubah <em>cara kerja</em> mereka — itu mahal dan menyakitkan.</p>
+
+  <h2>3. Cyber Kill Chain (Lockheed Martin)</h2>
+  <p>Model 7 tahap yang memetakan <strong>tahapan serangan</strong>, dari persiapan sampai tujuan tercapai:</p>
+  <ol>
+    <li><strong>Reconnaissance</strong> — mengumpulkan info target (OSINT, scanning).</li>
+    <li><strong>Weaponization</strong> — menyiapkan payload/exploit.</li>
+    <li><strong>Delivery</strong> — mengirim payload (phishing, USB, drive-by).</li>
+    <li><strong>Exploitation</strong> — mengeksekusi exploit.</li>
+    <li><strong>Installation</strong> — memasang backdoor/persistence.</li>
+    <li><strong>Command &amp; Control (C2)</strong> — saluran kendali jarak jauh.</li>
+    <li><strong>Actions on Objectives</strong> — tujuan akhir (curi data, ransomware).</li>
+  </ol>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Kekuatan &amp; Keterbatasan Kill Chain</div>
+    <p>Kill Chain bagus untuk memahami <strong>alur linier</strong> dan menentukan titik pencegahan. Keterbatasannya: serangan modern sering <strong>tidak linier</strong> dan fokus pada perimeter — di sinilah MITRE ATT&amp;CK melengkapi.</p>
+  </div>
+
+  <h2>4. MITRE ATT&amp;CK Framework</h2>
+  <p><strong>MITRE ATT&amp;CK</strong> (Adversarial Tactics, Techniques &amp; Common Knowledge) adalah basis pengetahuan global tentang <strong>perilaku musuh nyata</strong> berdasarkan observasi di lapangan. Bedanya dengan Kill Chain: ATT&amp;CK fokus pada <strong>apa yang dilakukan musuh SETELAH masuk</strong>, bukan alur masuknya.</p>
+  <p>Struktur inti ATT&amp;CK (Enterprise):</p>
+  <ul>
+    <li><strong>Tactics</strong> — tujuan taktis musuh (14 taktik: Initial Access, Execution, Persistence, Privilege Escalation, Defense Evasion, Credential Access, Discovery, Lateral Movement, Collection, C2, Exfiltration, Impact, dll).</li>
+    <li><strong>Techniques</strong> — cara mencapai taktik, punya ID (misal <code class="inline">T1059</code> Command and Scripting Interpreter).</li>
+    <li><strong>Sub-techniques</strong> — variasi lebih spesifik (misal <code class="inline">T1059.001</code> PowerShell).</li>
+    <li><strong>Groups</strong> — aktor ancaman (APT29, Lazarus, LockBit) beserta teknik yang mereka pakai.</li>
+    <li><strong>Software</strong> — tool/malware (Cobalt Strike, Mimikatz) dan tekniknya.</li>
+    <li><strong>Mitigations</strong> — kontrol untuk menghambat tiap teknik.</li>
+  </ul>
+  <div class="code-block"><div class="code-header"><span class="code-lang">contoh — rantai teknik APT di ATT&amp;CK</span><button class="code-copy">📋 Copy</button></div><pre>Initial Access   → T1566 Phishing
+Execution        → T1059.001 PowerShell
+Persistence      → T1547.001 Registry Run Keys
+Privilege Escalation → T1068 Exploitation for Privilege Escalation
+Credential Access    → T1003.001 LSASS Memory (Mimikatz)
+Lateral Movement     → T1021.001 Remote Desktop Protocol
+Exfiltration         → T1041 Exfiltration Over C2 Channel</pre></div>
+
+  <h2>5. Diamond Model of Intrusion Analysis</h2>
+  <p>Model untuk menganalisis <strong>hubungan antar elemen serangan</strong> dalam bentuk "diamond" (4 simpul):</p>
+  <table class="net-table">
+    <tr><th>Simpul</th><th>Arti</th></tr>
+    <tr><td>Adversary</td><td>Aktor / organisasi di balik serangan.</td></tr>
+    <tr><td>Capability</td><td>Tool, malware, skill yang dipakai.</td></tr>
+    <tr><td>Infrastructure</td><td>IP, domain, C2 server.</td></tr>
+    <tr><td>Victim</td><td>Target / aset yang diserang.</td></tr>
+  </table>
+  <p>Menghubungkan keempat simpul membantu <strong>atribusi</strong> dan menemukan celah analisis — misal "kita tahu infrastructure-nya tapi belum tahu capability apa".</p>
+
+  <h2>6. IOC vs IOA</h2>
+  <table class="spec-table">
+    <tr><th></th><th>IOC (Indicator of Compromise)</th><th>IOA (Indicator of Attack)</th></tr>
+    <tr><td>Definisi</td><td class="ok">Jejak forensik pasca-serangan</td><td class="ok">Perilaku yang menandakan serangan sedang terjadi</td></tr>
+    <tr><td>Contoh</td><td class="ok">Hash file, IP C2, domain phishing</td><td class="ok">PowerShell download lalu execute, akses LSASS berulang</td></tr>
+    <tr><td>Sifat</td><td class="ok">Reaktif, mudah kadaluarsa</td><td class="ok">Proaktif, lebih tahan lama</td></tr>
+    <tr><td>Fungsi</td><td class="ok">Blokir / deteksi known-bad</td><td class="ok">Deteksi perilaku anomali / TTP</td></tr>
+  </table>
+
+  <h2>7. Sumber &amp; Standar Berbagi Intelijen</h2>
+  <ul>
+    <li><strong>OSINT feeds</strong> — Abuse.ch, AlienVault OTX, VirusTotal, MalwareBazaar.</li>
+    <li><strong>STIX/TAXII</strong> — standar format (STIX) &amp; protokol (TAXII) untuk berbagi threat intel antar organisasi.</li>
+    <li><strong>MISP</strong> — platform open-source untuk berbagi &amp; mengelola indikator.</li>
+    <li><strong>MITRE ATT&amp;CK</strong> — <code class="inline">https://attack.mitre.org</code></li>
+    <li><strong>CISA / Mandiant / CrowdStrike reports</strong> — laporan kelompok APT.</li>
+  </ul>
+
+  <h2>8. Penerapan Praktis di SOC / Blue Team</h2>
+  <ol>
+    <li><strong>Petakan deteksi ke ATT&amp;CK</strong> — beri tag teknik (T-code) pada aturan SIEM/EDR.</li>
+    <li><strong>Ukur coverage</strong> — teknik mana yang sudah/belum terdeteksi.</li>
+    <li><strong>Buat hypothesis hunting</strong> — "jika APT29 masuk, teknik apa yang mungkin muncul?"</li>
+    <li><strong>Prioritaskan gap</strong> — tutup blind spot pada taktik yang paling relevan dengan industrimu.</li>
+    <li><strong>Konsumsikan intelijen</strong> — ubah IOC/IOA dari feed menjadi deteksi otomatis (blocklist, YARA, Sigma rules).</li>
+  </ol>
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Sigma Rules</div>
+    <p><strong>Sigma</strong> adalah format open-source untuk mendeskripsikan deteksi log secara generik — bisa dikonversi ke SIEM apa pun (Splunk, Elastic, QRadar). Ini jembatan praktis antara ATT&amp;CK dan deteksi nyata.</p>
+  </div>
+
+  <h2>9. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>MITRE ATT&amp;CK</strong> — <code class="inline">https://attack.mitre.org</code></li>
+    <li><strong>Lockheed Martin Cyber Kill Chain</strong> — <code class="inline">https://www.lockheedmartin.com/en-us/capabilities/cyber/cyber-kill-chain.html</code></li>
+    <li><strong>Pyramid of Pain</strong> — <code class="inline">https://detect-respond.blogspot.com/2013/03/the-pyramid-of-pain.html</code></li>
+    <li><strong>Sigma Rules</strong> — <code class="inline">https://github.com/SigmaHQ/sigma</code></li>
+    <li><strong>MISP</strong> — <code class="inline">https://www.misp-project.org</code></li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="25-threat-intel-mitre" id="quiz25">
+    <h3>📝 Kuis Modul 25</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Dalam Pyramid of Pain, indikator yang PALING sulit diubah musuh adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> Hash file</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> IP address</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> Domain name</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> TTPs (tactics, techniques, procedures)</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Cyber Kill Chain dari Lockheed Martin terdiri dari… tahap.</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> 5</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> 7</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> 10</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> 14</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Fokus utama MITRE ATT&CK dibanding Cyber Kill Chain adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> Alur masuk ke perimeter</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> Perilaku musuh SETELAH masuk (post-exploitation)</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> Hanya serangan DDoS</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> Enkripsi data</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. Hash file malware yang terdeteksi setelah insiden termasuk…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> IOA</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> IOC</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> TTP</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> Sigma rule</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Model analisis dengan 4 simpul (Adversary, Capability, Infrastructure, Victim) adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> Diamond Model</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> OSI Model</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> Kill Chain</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> CIA Triad</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="24-forensics-malware.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Forensics &amp; Malware</span></a>
+    <a href="26-incident-response.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Incident Response</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 25. Lanjut ke Modul 26 untuk Incident Response.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz25', ['d', 'b', 'b', 'b', 'a']);
+  initCompleteButton('25-threat-intel-mitre');
+</script>
+</body>
+</html>

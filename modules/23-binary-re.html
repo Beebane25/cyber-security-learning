@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 23: Binary Exploitation &amp; Reverse Engineering — CyberSec Academy</title>
+  <meta name="description" content="Modul 23: Binary exploitation — memory layout, buffer overflow, shellcode, NOP sled, ROP, mitigasi (ASLR/NX/canary), dan reverse engineering dengan Ghidra/gdb." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 23 · 🧠</div>
+  <h1>Binary Exploitation &amp; Reverse Engineering</h1>
+  <p class="mh-desc">Level paling teknis dalam security: memahami cara kerja program di level memori dan assembly. Kuasai buffer overflow, shellcode, ROP, mitigasi modern (ASLR/NX/canary), dan reverse engineering dengan Ghidra &amp; gdb.</p>
+</header>
+
+<div class="module-content">
+
+  <div class="info-box danger">
+    <div class="info-box-title">🚨 Etika</div>
+    <p>Latihan binary exploitation hanya di binary milik sendiri, lab CTF, atau program bug bounty.</p>
+  </div>
+
+  <h2>1. Pengantar Binary Exploitation</h2>
+  <p><strong>Binary exploitation</strong> adalah seni memanfaatkan bug di program ter-compile (C/C++/assembly) untuk mengendalikan alur eksekusi — sering berujung pada <strong>shell</strong>. Fondasinya adalah memahami <strong>cara kerja memori</strong>.</p>
+
+  <h2>2. Memory Layout</h2>
+  <p>Proses yang berjalan punya layout memori standar:</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">layout memori (alamat tinggi → rendah)</span><button class="code-copy">📋 Copy</button></div><pre>Stack     ← variabel lokal, return address (tumbuh ke BAWAH)
+  ↓ (kosong di antara)
+Heap      ← alokasi dinamis malloc() (tumbuh ke ATAS)
+Data      ← variabel global/static
+Text      ← kode program (machine code)</pre></div>
+  <p>Register penting: <strong>EIP/RIP</strong> (instruction pointer — alamat instruksi berikutnya), <strong>ESP/RSP</strong> (stack pointer), <strong>EBP/RBP</strong> (base pointer). Mengendalikan EIP = mengendalikan program.</p>
+
+  <h2>3. Buffer Overflow (Klasik)</h2>
+  <p><strong>Buffer overflow</strong> terjadi saat program menulis data melebihi ukuran buffer, <strong>menimpa data di sebelahnya di stack</strong> — termasuk <strong>return address</strong>.</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">c — kode rentan</span><button class="code-copy">📋 Copy</button></div><pre>void vuln() {
+    char buf[64];           // buffer 64 byte
+    gets(buf);              // BAHASA BERBAHAYA: tidak ada batas!
+}
+
+// Input > 64 byte akan menimpa data di atas buffer,
+// termasuk return address → program lompat ke alamat yang kita tentukan.</pre></div>
+  <p>Alur klasik: temukan <strong>offset</strong> (berapa byte sampai return address) → tulis alamat tujuan → program lompat ke sana.</p>
+
+  <h2>4. Shellcode &amp; NOP Sled</h2>
+  <p><strong>Shellcode</strong> adalah kode assembly kecil yang men-spawn shell (<code class="inline">/bin/sh</code>). <strong>NOP sled</strong> (deretan instruksi "no-op" 0x90) ditaruh sebelum shellcode agar pendaratan alamat lebih "longgar":</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">struktur payload</span><button class="code-copy">📋 Copy</button></div><pre>[ NOP sled ][ shellcode ][ return address yang menunjuk ke NOP sled ]
+
+# NOP = 0x90 (x86). Program "meluncur" melewati NOP sampai ke shellcode.</pre></div>
+
+  <h2>5. Return-Oriented Programming (ROP)</h2>
+  <p>Saat stack non-executable (NX), kita tak bisa jalankan shellcode langsung. Solusinya <strong>ROP</strong>: rangkai potongan instruksi yang sudah ada (<em>gadgets</em>) yang diakhiri <code class="inline">ret</code> — menyusun program dari gadget-gadget ini (<em>borrowing code chunks</em>).</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">konsep — ROP chain</span><button class="code-copy">📋 Copy</button></div><pre># gadget contoh: pop rdi; ret
+# ROP chain: atur argumen lalu panggil system("/bin/sh")
+[pop rdi; ret][alamat "/bin/sh"][alamat system]</pre></div>
+
+  <h2>6. Mitigasi Modern</h2>
+  <table class="spec-table">
+    <tr><th>Mitigasi</th><th>Cara Kerja</th><th>Efek</th></tr>
+    <tr><td>NX / DEP</td><td class="ok">Stack/heap non-executable</td><td class="ok">Blokir shellcode langsung → butuh ROP</td></tr>
+    <tr><td>ASLR</td><td class="ok">Acak alamat memori tiap run</td><td class="ok">Sulit tebak alamat → butuh leak</td></tr>
+    <tr><td>Stack Canary</td><td class="ok">Nilai acak di stack, dicek sebelum return</td><td class="ok">Deteksi overflow sebelum return</td></tr>
+    <tr><td>PIE</td><td class="ok">Acak alamat base kode</td><td class="ok">Sulit rop ke fungsi libc</td></tr>
+  </table>
+  <p>Di CTF modern, hampir semua mitigasi aktif — kamu harus kombinasikan teknik (leak + ROP + ret2libc). Cek mitigasi binary dengan <code class="inline">checksec</code>.</p>
+
+  <h2>7. Reverse Engineering: Statis vs Dinamis</h2>
+  <p><strong>Reverse engineering (RE)</strong> = memahami cara kerja binary tanpa source code.</p>
+  <ul>
+    <li><strong>Statis</strong> — analisis tanpa menjalankan: <strong>Ghidra</strong> (decompiler), <code class="inline">objdump</code>, <code class="inline">strings</code>, IDA Pro.</li>
+    <li><strong>Dinamis</strong> — analisis saat berjalan: <strong>gdb</strong> (debugger), strace, ltrace.</li>
+  </ul>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — RE dasar</span><button class="code-copy">📋 Copy</button></div><pre>file program            # jenis file & arsitektur
+strings program         # string tersimpan (flag, password?)
+checksec program        # mitigasi apa yang aktif
+objdump -d program      # disassembly
+
+# Debugging
+gdb ./program           # set breakpoint, lihat register/memory</pre></div>
+
+  <h2>8. Tutorial Praktik</h2>
+  <ol>
+    <li>Kerjakan <strong>picoCTF</strong> kategori Binary Exploitation (dari level mudah).</li>
+    <li>Latih buffer overflow di lab <strong>Protostar</strong> / <strong>Exploit Education</strong>.</li>
+    <li>Belajar Ghidra untuk reverse engineer binary sederhana.</li>
+    <li>Gunakan <code class="inline">pwntools</code> (Python) untuk otomasi exploit.</li>
+  </ol>
+
+  <h2>9. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>picoCTF</strong> — <code class="inline">https://picoctf.org</code></li>
+    <li><strong>Ghidra</strong> — <code class="inline">https://ghidra-sre.org</code></li>
+    <li><strong>pwntools</strong> — <code class="inline">https://github.com/Gallopsled/pwntools</code></li>
+    <li><strong>Buku "Hacking: The Art of Exploitation"</strong> — Jon Erickson.</li>
+  </ul>
+
+
+  <h2>Bug Lain: Format String &amp; Integer Overflow</h2>
+  <p>Selain buffer overflow, dua bug klasik yang sering muncul di CTF:</p>
+  <ul>
+    <li><strong>Format string</strong> — <code class="inline">printf(user_input)</code> tanpa format specifier → baca/tulis memori sewenang-wenang (<code class="inline">%x</code>, <code class="inline">%n</code>).</li>
+    <li><strong>Integer overflow</strong> — variabel integer "membungkus" melebihi batas → alokasi buffer salah → overflow.</li>
+    <li><strong>Use-after-free</strong> — akses memori yang sudah dibebaskan → korupsi heap.</li>
+  </ul>
+  <div class="code-block"><div class="code-header"><span class="code-lang">c — format string rentan</span><button class="code-copy">📋 Copy</button></div><pre>printf(user_input);   // BERBAHAYA: user kontrol format string
+// Input "%x %x %x" → bocorkan isi stack</pre></div>
+
+  <h3>Debugging dengan GDB</h3>
+  <div class="code-block"><div class="code-header"><span class="code-lang">gdb — perintah dasar</span><button class="code-copy">📋 Copy</button></div><pre>gdb ./program
+(gdb) run                 # jalankan
+(gdb) break main          # breakpoint
+(gdb) info registers      # lihat register (EIP/RSP)
+(gdb) x/20x $rsp          # lihat isi stack
+(gdb) p &var              # alamat variabel</pre></div>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="23-binary-re" id="quiz23">
+    <h3>📝 Kuis Modul 23</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Register yang menyimpan alamat instruksi berikutnya (instruction pointer) di x86 adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> ESP</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> EIP</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> EAX</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> EBP</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Buffer overflow pada dasarnya menimpa…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> Kode program</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> Return address di stack</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> Hard disk</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> CPU cache</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Deretan instruksi 0x90 (no-op) sebelum shellcode disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> ROP chain</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> NOP sled</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> Canary</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> Gadget</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. Mitigasi yang membuat stack/heap non-executable (memblokir shellcode langsung) adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> ASLR</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> NX / DEP</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> Stack canary</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> PIE</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Teknik merangkai potongan instruksi (gadgets) yang diakhiri `ret` untuk mengeksekusi kode tanpa shellcode disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> ROP (Return-Oriented Programming)</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> Buffer overflow</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> SQL injection</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> NOP sled</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="22-password-attacks.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Password Attacks</span></a>
+    <a href="24-forensics-malware.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Forensics &amp; Malware</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 23. Lanjut ke Modul 24 untuk Forensics &amp; Malware.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz23', ['b', 'b', 'b', 'b', 'a']);
+  initCompleteButton('23-binary-re');
+</script>
+</body>
+</html>

@@ -229,7 +229,7 @@ if __name__ == "__main__":
 
   <div class="quiz-container" data-slug="11-python-security" id="quiz11">
     <h3>📝 Kuis Modul 11</h3>
-    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+    <p class="quiz-intro">Jawab 10 soal berikut (minimal 6 benar / 60% untuk lulus).</p>
 
     <div class="quiz-question">
       <div class="q-text">1. Modul Python untuk komunikasi jaringan mentah (TCP/UDP) adalah…</div>
@@ -271,6 +271,46 @@ if __name__ == "__main__":
       <label class="quiz-option"><input type="radio" name="q5" value="d"> Menambah kecepatan</label>
     </div>
 
+    <div class="quiz-question">
+      <div class="q-text">6. Metode socket untuk mencoba koneksi yang TIDAK melempar exception saat gagal adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q6" value="a"> connect()</label>
+      <label class="quiz-option"><input type="radio" name="q6" value="b"> connect_ex()</label>
+      <label class="quiz-option"><input type="radio" name="q6" value="c"> bind()</label>
+      <label class="quiz-option"><input type="radio" name="q6" value="d"> listen()</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">7. Modul Python untuk membuat &amp; memanipulasi paket jaringan (sniffing/send) adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q7" value="a"> requests</label>
+      <label class="quiz-option"><input type="radio" name="q7" value="b"> scapy</label>
+      <label class="quiz-option"><input type="radio" name="q7" value="c"> json</label>
+      <label class="quiz-option"><input type="radio" name="q7" value="d"> socket</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">8. Setelah <code class="inline">json.loads(response.text)</code>, hasilnya berupa…</div>
+      <label class="quiz-option"><input type="radio" name="q8" value="a"> string</label>
+      <label class="quiz-option"><input type="radio" name="q8" value="b"> list</label>
+      <label class="quiz-option"><input type="radio" name="q8" value="c"> dict</label>
+      <label class="quiz-option"><input type="radio" name="q8" value="d"> bytes</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">9. Cara umum iterasi semua port dari 1 sampai 1024 adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q9" value="a"> for port in range(1, 1025)</label>
+      <label class="quiz-option"><input type="radio" name="q9" value="b"> while port == 1024</label>
+      <label class="quiz-option"><input type="radio" name="q9" value="c"> foreach port in 1024</label>
+      <label class="quiz-option"><input type="radio" name="q9" value="d"> port.loop(1024)</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">10. <code class="inline">with open('passwords.txt') as f:</code> bermanfaat karena…</div>
+      <label class="quiz-option"><input type="radio" name="q10" value="a"> Otomatis menutup file setelah selesai</label>
+      <label class="quiz-option"><input type="radio" name="q10" value="b"> Mengenkripsi file</label>
+      <label class="quiz-option"><input type="radio" name="q10" value="c"> Menjalankan file</label>
+      <label class="quiz-option"><input type="radio" name="q10" value="d"> Menghapus file</label>
+    </div>
+
     <button class="quiz-btn">Periksa Jawaban</button>
     <div class="quiz-result"></div>
   </div>
@@ -288,7 +328,7 @@ if __name__ == "__main__":
 
 <script src="../js/app.js"></script>
 <script>
-  initQuiz('quiz11', ['b', 'c', 'b', 'c', 'a']);
+  initQuiz('quiz11', ['b', 'c', 'b', 'c', 'a', 'b', 'b', 'c', 'a', 'a']);
   initCompleteButton('11-python-security');
 </script>
 </body>

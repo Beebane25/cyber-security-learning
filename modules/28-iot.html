@@ -3,18 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Modul 25: IoT Security — CyberSec Academy</title>
-  <meta name="description" content="Modul 25: Keamanan Internet of Things — arsitektur, protokol (MQTT/CoAP/BLE), OWASP IoT Top 10, serangan (Mirai), firmware, SDR, dan hardening." />
+  <title>Modul 28: IoT Security — CyberSec Academy</title>
+  <meta name="description" content="Modul 28: Keamanan Internet of Things — protokol MQTT/Zigbee/CoAP mendalam, OWASP IoT Top 10, analisis firmware (binwalk/UART/JTAG), serangan Mirai, SDR, dan hardening." />
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>" />
 </head>
 <body>
 
 <nav class="navbar">
-  <a href="../index.html" class="brand">
-    <span class="logo">🛡️</span>
-    <span>CyberSec Academy</span>
-  </a>
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
   <div class="nav-links">
     <a href="../index.html">Beranda</a>
     <a href="../index.html#modul">Modul</a>
@@ -25,9 +22,9 @@
 </nav>
 
 <header class="module-hero">
-  <div class="mh-num">MODUL 25 · 📡</div>
+  <div class="mh-num">MODUL 28 · 📡</div>
   <h1>IoT Security (Internet of Things)</h1>
-  <p class="mh-desc">Kuasai keamanan perangkat terhubung: arsitektur IoT, protokol (MQTT/CoAP/BLE), OWASP IoT Top 10, serangan botnet Mirai, analisis firmware, SDR, dan hardening. Bidang yang meledak seiring miliaran perangkat pintar terpasang.</p>
+  <p class="mh-desc">Kuasai keamanan perangkat terhubung: protokol MQTT/Zigbee/CoAP secara mendalam, OWASP IoT Top 10, analisis firmware (binwalk, UART/JTAG), serangan botnet Mirai, SDR, dan hardening. Bidang yang meledak seiring miliaran perangkat pintar terpasang.</p>
 </header>
 
 <div class="module-content">
@@ -38,10 +35,6 @@
   <div class="info-box danger">
     <div class="info-box-title">🚨 Dampak Nyata</div>
     <p>Serangan IoT bukan sekadar teori: botnet <strong>Mirai</strong> (2016) membajak ratusan ribu kamera &amp; router rumahan untuk melumpuhkan Dyn (penyedia DNS besar), menjatuhkan Twitter, Netflix, GitHub, dan lainnya. Serangan ke <strong>pompa insulin</strong> dan <strong>pacemaker</strong> bahkan bisa mengancam nyawa. IoT security = soal keselamatan fisik, bukan cuma data.</p>
-  </div>
-  <div class="info-box tip">
-    <div class="info-box-title">💡 Analogi</div>
-    <p>Komputer dijaga antivirus &amp; patch rutin. Perangkat IoT seperti "sensor pintu yang dipasang lalu dilupakan" — tidak ada yang update, password-nya masih bawaan pabrik. Bayangkan ribuan pintu seperti itu di rumahmu: itulah permukaan serang (attack surface) IoT.</p>
   </div>
 
   <h2>2. Arsitektur &amp; Komponen IoT</h2>
@@ -75,13 +68,35 @@
     <tr><td>Zigbee / Z-Wave</td><td>Mesh wireless</td><td>Jaringan lokal smart home</td><td>Lampu, sensor pintu</td></tr>
     <tr><td>LoRaWAN</td><td>LPWAN</td><td>Jarak jauh, data sangat kecil</td><td>Sensor kota, pertanian</td></tr>
   </table>
+
+  <h3>3a. MQTT Mendalam</h3>
+  <p><strong>MQTT</strong> (Message Queuing Telemetry Transport) adalah protokol paling umum di IoT. Modelnya <em>publish/subscribe</em> lewat <strong>broker</strong> (server pusat): device <em>publish</em> data ke topik (misal <code class="inline">home/suhu</code>), dan siapa pun yang <em>subscribe</em> ke topik itu menerimanya. Konsep penting:</p>
+  <ul>
+    <li><strong>Topik (topic)</strong> — hierarki string, mendukung wildcard <code class="inline">+</code> (satu level) dan <code class="inline">#</code> (multi level).</li>
+    <li><strong>QoS (Quality of Service)</strong> — level 0 (at most once), 1 (at least once), 2 (exactly once).</li>
+    <li><strong>Retained message</strong> — pesan terakhir disimpan broker agar subscriber baru langsung dapat.</li>
+    <li><strong>Autentikasi</strong> — username/password atau sertifikat TLS; <strong>banyak broker terpasang tanpa autentikasi</strong>.</li>
+  </ul>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — menyerang broker MQTT yang tidak aman</span><button class="code-copy">📋 Copy</button></div><pre># Subscribe semua topik (broker tanpa auth = siapa pun bisa lihat semua data)
+mosquitto_sub -h <broker-ip> -t '#' -v
+
+# Publish perintah ke topik kontrol (misal matikan lampu / buka kunci)
+mosquitto_pub -h <broker-ip> -t 'home/kunci' -m 'UNLOCK'</pre></div>
+
+  <h3>3b. Zigbee &amp; Z-Wave</h3>
+  <p><strong>Zigbee</strong> dan <strong>Z-Wave</strong> adalah protokol <em>mesh</em> untuk smart home (bukan TCP/IP — mereka berjalan di radio 802.15.4 / 908 MHz). Zigbee punya 3 peran perangkat:</p>
+  <ul>
+    <li><strong>Coordinator</strong> — satu per jaringan, membentuk &amp; mengelola network.</li>
+    <li><strong>Router</strong> — meneruskan pesan (memperluas mesh).</li>
+    <li><strong>End device</strong> — node hemat daya (sensor), tidur di antara transmisi.</li>
+  </ul>
+  <p>Dari sisi keamanan: Zigbee pakai enkripsi <strong>AES-128 (CCM*)</strong> dengan network key. Kerentanan historis seperti <strong>Z-Shave</strong> (2019) mengeksploitasi fallback ke pairing lama tanpa enkripsi. Pelajarannya: pastikan firmware &amp; protokol pairing selalu versi terbaru (Zigbee 3.0+).</p>
   <div class="info-box info">
-    <div class="info-box-title">🔍 Fokus: MQTT</div>
-    <p><strong>MQTT</strong> adalah protokol paling umum di IoT. Modelnya <em>publish/subscribe</em> lewat <strong>broker</strong> (server pusat). Device <em>publish</em> data ke topik (misal <code class="inline">home/suhu</code>), dan yang <em>subscribe</em> ke topik itu menerimanya. Masalah klasik: banyak broker MQTT terpasang <strong>tanpa autentikasi</strong> — siapa pun bisa subscribe/publish. Kamu akan mempraktikkannya di lab IoT.</p>
+    <div class="info-box-title">🔍 Titik Lemah MQTT/Zigbee</div>
+    <p>MQTT: broker tanpa autentikasi/TLS → sniffing &amp; injeksi perintah. Zigbee: pairing insecure / key bocor → attacker bisa join network dan mengendalikan perangkat. Keduanya menuntut <strong>enkripsi + autentikasi + segmentasi</strong>.</p>
   </div>
 
   <h2>4. OWASP IoT Top 10</h2>
-  <p>Mirip OWASP Top 10 untuk web, ada daftar kerentanan IoT paling kritis:</p>
   <table class="spec-table">
     <tr><th>#</th><th>Kerentanan</th><th>Deskripsi Singkat</th></tr>
     <tr><td>1</td><td class="no">Weak/Default Password</td><td>Kredensial bawaan pabrik (admin/admin)</td></tr>
@@ -123,9 +138,18 @@ binwalk -Me firmware.bin
 
 # Cari string sensitif (password, key, URL)
 grep -r "password\|api_key\|ssh" _firmware.bin.extracted/</pre></div>
+
+  <h3>6a. Akses Fisik: UART, JTAG, SPI</h3>
+  <p>Sering kali kita tidak punya file firmware — tapi bisa <strong>mendapatkannya lewat pin di PCB</strong>:</p>
+  <ul>
+    <li><strong>UART</strong> — serial console (RX/TX/GND). Dapat shell atau log boot → sering bocorkan password &amp; detail boot.</li>
+    <li><strong>JTAG</strong> — interface debugging untuk baca/dump flash, bahkan debug proses berjalan.</li>
+    <li><strong>SPI flash</strong> — baca chip flash langsung untuk dump firmware.</li>
+  </ul>
+  <p>Alatnya murah: USB-to-UART adapter (FTDI), J-Link (JTAG), logic analyzer, dan <strong>flashrom</strong>/<strong>esptool</strong> untuk dump.</p>
   <div class="info-box info">
     <div class="info-box-title">🔍 Yang Dicari di Firmware</div>
-    <p>Kredensial hardcoded, private key SSH/TLS, URL backend/C2, fungsi backdoor, algoritma enkripsi lemah, dan sertifikat kadaluarsa. Sering juga ada <strong>private key yang sama untuk semua device</strong> — sekali bocor, semua perangkat sejenis terancam.</p>
+    <p>Kredensial hardcoded, private key SSH/TLS, URL backend/C2, fungsi backdoor, algoritma enkripsi lemah, dan sertifikat kadaluarsa. Sering juga ada <strong>private key yang sama untuk semua device</strong> — sekali bocor, semua perangkat sejenis terancam. Fokus juga pada <strong>OTA update</strong>: bila tidak ditandatangani, attacker bisa mendorong firmware jahat.</p>
   </div>
 
   <h2>7. Radio &amp; Software Defined Radio (SDR)</h2>
@@ -153,7 +177,6 @@ grep -r "password\|api_key\|ssh" _firmware.bin.extracted/</pre></div>
   </ul>
 
   <h2>9. Studi Kasus: Mirai &amp; Pelajaran IoT Security</h2>
-  <p>Mari bedah <strong>Mirai</strong> (2016) — botnet IoT terbesar saat itu — sebagai studi kasus lengkap:</p>
   <div class="flow-container">
     <div class="flow-title">Bagaimana Mirai Bekerja</div>
     <div class="flow-steps">
@@ -174,7 +197,6 @@ grep -r "password\|api_key\|ssh" _firmware.bin.extracted/</pre></div>
   <h2>10. Referensi &amp; Sumber</h2>
   <ul>
     <li><strong>OWASP IoT Top 10</strong> — <code class="inline">https://owasp.org/www-project-internet-of-things/</code></li>
-    <li><strong>Mirai botnet analysis</strong> — laporan Cloudflare/Akamai.</li>
     <li><strong>binwalk</strong> — <code class="inline">https://github.com/ReFirmLabs/binwalk</code></li>
     <li><strong>RTL-SDR</strong> — <code class="inline">https://www.rtl-sdr.com</code></li>
     <li><strong>MQTT</strong> — <code class="inline">https://mqtt.org</code></li>
@@ -183,8 +205,8 @@ grep -r "password\|api_key\|ssh" _firmware.bin.extracted/</pre></div>
 
   <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
 
-  <div class="quiz-container" data-slug="25-iot" id="quiz25">
-    <h3>📝 Kuis Modul 25</h3>
+  <div class="quiz-container" data-slug="28-iot" id="quiz28">
+    <h3>📝 Kuis Modul 28</h3>
     <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
 
     <div class="quiz-question">
@@ -212,11 +234,11 @@ grep -r "password\|api_key\|ssh" _firmware.bin.extracted/</pre></div>
     </div>
 
     <div class="quiz-question">
-      <div class="q-text">4. Kerentanan #1 pada OWASP IoT Top 10 adalah…</div>
-      <label class="quiz-option"><input type="radio" name="q4" value="a"> Weak/Default Password</label>
-      <label class="quiz-option"><input type="radio" name="q4" value="b"> Buffer overflow</label>
-      <label class="quiz-option"><input type="radio" name="q4" value="c"> XSS</label>
-      <label class="quiz-option"><input type="radio" name="q4" value="d"> SQLi</label>
+      <div class="q-text">4. Perangkat Zigbee yang membentuk &amp; mengelola jaringan disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> End device</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> Router</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> Coordinator</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> Gateway</label>
     </div>
 
     <div class="quiz-question">
@@ -232,20 +254,20 @@ grep -r "password\|api_key\|ssh" _firmware.bin.extracted/</pre></div>
   </div>
 
   <div class="module-nav">
-    <a href="24-karier.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Karier &amp; Sertifikasi</span></a>
-    <a href="../index.html" class="next"><span class="nav-dir">Selesai 🎉 →</span><span class="nav-title">Kembali ke Beranda</span></a>
+    <a href="27-cloud-security.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Cloud Security</span></a>
+    <a href="29-karier.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Karier &amp; Sertifikasi</span></a>
   </div>
 
 </div>
 
 <footer class="footer">
-  <p>🛡️ CyberSec Academy — Modul 25. Lanjut praktik IoT di halaman Praktik.</p>
+  <p>🛡️ CyberSec Academy — Modul 28. Lanjut ke Modul 29 untuk Karier &amp; Sertifikasi.</p>
 </footer>
 
 <script src="../js/app.js"></script>
 <script>
-  initQuiz('quiz25', ['b', 'c', 'b', 'a', 'b']);
-  initCompleteButton('25-iot');
+  initQuiz('quiz28', ['b', 'c', 'b', 'c', 'b']);
+  initCompleteButton('28-iot');
 </script>
 </body>
 </html>

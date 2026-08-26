@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 14: GRC &amp; Compliance — CyberSec Academy</title>
+  <meta name="description" content="Modul 14: Governance, Risk Management, dan Compliance — ISO 27001, NIST CSF, CIS Controls, GDPR, UU PDP, dan cara mengelola risiko keamanan secara sistematis." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 14 · ⚖️</div>
+  <h1>GRC &amp; Compliance</h1>
+  <p class="mh-desc">Governance, Risk Management, dan Compliance — tiga pilar yang membuat keamanan bukan sekadar "pasang firewall", tapi program yang terukur, patuh regulasi, dan sejalan dengan bisnis. Wajib bagi siapa pun yang ingin naik ke peran security manager / CISO.</p>
+</header>
+
+<div class="module-content">
+
+  <h2>1. Apa itu GRC?</h2>
+  <p><strong>GRC</strong> = <strong>G</strong>overnance (tata kelola), <strong>R</strong>isk management (manajemen risiko), dan <strong>C</strong>ompliance (kepatuhan). GRC adalah kerangka kerja untuk menyelaraskan keamanan dengan tujuan bisnis, bukan sekadar daftar checklist teknis.</p>
+  <ul>
+    <li><strong>Governance</strong> — siapa yang bertanggung jawab, kebijakan &amp; prosedur, struktur pengambilan keputusan keamanan.</li>
+    <li><strong>Risk Management</strong> — mengidentifikasi, menilai, dan memperlakukan risiko secara sistematis.</li>
+    <li><strong>Compliance</strong> — memenuhi kewajiban regulasi, standar, dan kontrak.</li>
+  </ul>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Kenapa Teknisi Perlu Paham GRC</div>
+    <p>Banyak lowongan security menengah-atas (Security Engineer, Auditor, CISO) menuntut pemahaman GRC. Teknisi yang hanya bisa teknis tapi tidak paham <strong>kenapa</strong> kontrol tertentu diwajibkan akan kesulitan berkomunikasi dengan manajemen dan auditor.</p>
+  </div>
+
+  <h2>2. Governance (Tata Kelola Keamanan)</h2>
+  <p>Governance menjawab: <em>siapa yang berwenang memutuskan apa, dan bagaimana akuntabilitasnya?</em>. Elemen inti:</p>
+  <table class="net-table">
+    <tr><th>Elemen</th><th>Fungsi</th></tr>
+    <tr><td>Kebijakan (Policy)</td><td>Pernyataan prinsip tingkat tinggi dari manajemen (misal "semua data pribadi wajib dienkripsi saat transit").</td></tr>
+    <tr><td>Standar (Standard)</td><td>Aturan teknis wajib yang spesifik (misal "pakai TLS 1.2+, bukan TLS 1.0").</td></tr>
+    <tr><td>Prosedur (Procedure)</td><td>Langkah detail cara mengeksekusi (misal SOP rotasi kunci).</td></tr>
+    <tr><td>RACI Matrix</td><td>Menetapkan siapa Responsible / Accountable / Consulted / Informed.</td></tr>
+  </table>
+  <p>Struktur organisasi keamanan yang sehat biasanya memisahkan <strong>pembuat kebijakan</strong>, <strong>pelaksana</strong>, dan <strong>pengawas</strong> — konsep yang dikenal sebagai <em>separation of duties</em>.</p>
+
+  <h2>3. Risk Management (Manajemen Risiko)</h2>
+  <p>Risiko keamanan = <strong>kemungkinan (likelihood)</strong> suatu ancaman mengeksploitasi kerentanan × <strong>dampak (impact)</strong> yang ditimbulkan. Prosesnya mengikuti siklus:</p>
+  <ol>
+    <li><strong>Identifikasi aset</strong> — data apa yang kita miliki dan berharga?</li>
+    <li><strong>Identifikasi ancaman &amp; kerentanan</strong> — siapa bisa menyerang, lewat celah apa?</li>
+    <li><strong>Analisis &amp; evaluasi risiko</strong> — seberapa besar likelihood × impact?</li>
+    <li><strong>Perlakuan risiko (risk treatment)</strong> — pilih respons.</li>
+    <li><strong>Monitoring &amp; review</strong> — risiko berubah, evaluasi ulang berkala.</li>
+  </ol>
+  <p>Kerangka standar: <strong>ISO 31000</strong> (manajemen risiko umum) dan <strong>NIST SP 800-30</strong> (khusus risiko keamanan informasi).</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">formula — skor risiko</span><button class="code-copy">📋 Copy</button></div><pre>Risiko = Likelihood × Impact
+
+# Contoh penilaian sederhana (skala 1–5):
+# Likelihood = 4 (sering), Impact = 5 (sangat parah)
+# Skor = 4 × 5 = 20 → KRITIS, wajib ditangani dulu</pre></div>
+
+  <h3>Empat Strategi Perlakuan Risiko</h3>
+  <table class="net-table">
+    <tr><th>Strategi</th><th>Contoh</th></tr>
+    <tr><td><strong>Mitigate</strong> (kurangi)</td><td>Pasang WAF, patch rutin, segmentasi jaringan.</td></tr>
+    <tr><td><strong>Transfer</strong> (alihkan)</td><td>Asuransi siber, outsourcing ke MSP.</td></tr>
+    <tr><td><strong>Accept</strong> (terima)</td><td>Risiko rendah dengan biaya mitigasi terlalu besar → didokumentasikan.</td></tr>
+    <tr><td><strong>Avoid</strong> (hindari)</td><td>Stop pakai teknologi berisiko, jangan kumpulkan data yang tak perlu.</td></tr>
+  </table>
+
+  <h2>4. Compliance: Regulasi &amp; Standar Utama</h2>
+  <p>Kepatuhan berarti memenuhi kewajiban eksternal. Yang paling sering muncul di dunia kerja:</p>
+  <table class="spec-table">
+    <tr><th>Regulasi / Standar</th><th>Lingkup</th><th>Poin Kunci</th></tr>
+    <tr><td>ISO/IEC 27001</td><td class="ok">Manajemen keamanan (sertifikasi)</td><td class="ok">ISMS, Annex A berisi 93 kontrol (versi 2022).</td></tr>
+    <tr><td>NIST CSF</td><td class="ok">Framework (AS)</td><td class="ok">5 fungsi: Identify, Protect, Detect, Respond, Recover.</td></tr>
+    <tr><td>CIS Controls</td><td class="ok">Prioritas teknis</td><td class="ok">18 kontrol (dulu 20), dimulai dari aset &amp; konfigurasi.</td></tr>
+    <tr><td>PCI DSS</td><td class="ok">Kartu pembayaran</td><td class="ok">12 persyaratan, wajib bagi yang memproses kartu kredit.</td></tr>
+    <tr><td>GDPR</td><td class="ok">Privasi data (EU)</td><td class="ok">DPO, notifikasi breach 72 jam, denda hingga 4% omzet.</td></tr>
+    <tr><td>UU PDP No. 27/2022</td><td class="ok">Privasi data (Indonesia)</td><td class="ok">Perlindungan data pribadi, sanksi administratif &amp; pidana.</td></tr>
+    <tr><td>HIPAA</td><td class="ok">Kesehatan (AS)</td><td class="ok">Perlindungan PHI (data kesehatan pasien).</td></tr>
+    <tr><td>SOX</td><td class="ok">Pelaporan keuangan (AS)</td><td class="ok">Section 404: kontrol atas pelaporan finansial.</td></tr>
+  </table>
+  <div class="info-box warning">
+    <div class="info-box-title">⚠️ Compliance ≠ Security</div>
+    <p>Lulus audit <strong>bukan</strong> jaminan aman. Banyak insiden terjadi di organisasi yang "sudah compliant". Compliance adalah <strong>batas minimum</strong>, bukan tujuan akhir. Keamanan nyata butuh melampaui checklist.</p>
+  </div>
+
+  <h2>5. NIST Cybersecurity Framework (CSF) Mendalam</h2>
+  <p>NIST CSF adalah framework paling populer karena bahasanya mudah dipahami bisnis. Lima fungsi intinya:</p>
+  <ul>
+    <li><strong>Identify</strong> — tahu aset &amp; risiko: inventaris aset, tata kelola, risk assessment.</li>
+    <li><strong>Protect</strong> — kontrol pencegahan: akses kontrol, awareness training, enkripsi.</li>
+    <li><strong>Detect</strong> — mendeteksi insiden: monitoring, IDS, SIEM, anomaly detection.</li>
+    <li><strong>Respond</strong> — merespons insiden: rencana IR, komunikasi, analisis, mitigasi.</li>
+    <li><strong>Recover</strong> — memulihkan: backup, disaster recovery, perbaikan proses.</li>
+  </ul>
+  <p>CSF juga punya <strong>Tiers</strong> (1 Partial → 4 Adaptive) dan <strong>Profiles</strong> untuk mengukur kematangan serta menyelaraskan dengan kebutuhan bisnis.</p>
+
+  <h2>6. Kontrol Keamanan: Tiga Kategori</h2>
+  <table class="net-table">
+    <tr><th>Kategori</th><th>Contoh Kontrol</th></tr>
+    <tr><td>Administrative</td><td>Kebijakan, training kesadaran, manajemen akses, screening pegawai.</td></tr>
+    <tr><td>Technical (Logical)</td><td>Firewall, MFA, enkripsi, IDS/IPS, logging, antivirus.</td></tr>
+    <tr><td>Physical</td><td>Kunci pintu, CCTV, mantrap, badge akses, pengaman server room.</td></tr>
+  </table>
+  <p>Kontrol juga dibedakan fungsinya: <strong>preventive</strong> (mencegah), <strong>detective</strong> (mendeteksi), <strong>corrective</strong> (memperbaiki), dan <strong>deterrent</strong> (menangkal). Pertahanan berlapis (defense-in-depth) membutuhkan kombinasi semuanya.</p>
+
+  <h2>7. Audit, Assessment, &amp; Tiga Lini Pertahanan</h2>
+  <p><strong>Audit</strong> = pemeriksaan independen terhadap kepatuhan kontrol. <strong>Assessment</strong> = evaluasi risiko/kerentanan. Model <strong>Three Lines of Defense</strong>:</p>
+  <ol>
+    <li><strong>Lini 1</strong> — pemilik proses (tim IT/security yang menjalankan kontrol sehari-hari).</li>
+    <li><strong>Lini 2</strong> — fungsi risk &amp; compliance yang memonitor dan membuat kebijakan.</li>
+    <li><strong>Lini 3</strong> — audit internal/eksternal yang independen memverifikasi.</li>
+  </ol>
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Bedakan Pentest vs Audit Kepatuhan</div>
+    <p>Pentest mencari celah teknis. Audit kepatuhan memeriksa apakah kontrol <strong>ada, terdokumentasi, dan dijalankan</strong>. Keduanya saling melengkapi: pentest membuktikan kontrol teknis berfungsi, audit membuktikan prosesnya konsisten.</p>
+  </div>
+
+  <h2>8. Membangun Program GRC dari Nol</h2>
+  <ol>
+    <li><strong>Dapatkan dukungan manajemen</strong> — GRC tanpa sponsorship eksekutif akan gagal.</li>
+    <li><strong>Inventarisasi aset &amp; data</strong> — kamu tidak bisa melindungi yang tidak kamu ketahui.</li>
+    <li><strong>Pilih framework</strong> — mulai dari NIST CSF atau CIS Controls (lebih praktis untuk UKM).</li>
+    <li><strong>Lakukan risk assessment pertama</strong> — identifikasi top 5 risiko terbesar.</li>
+    <li><strong>Terapkan kontrol prioritas</strong> — mulai dari yang murah &amp; berdampak besar (MFA, patch, backup).</li>
+    <li><strong>Dokumentasikan kebijakan</strong> — kebijakan tertulis adalah bukti audit.</li>
+    <li><strong>Review berkala</strong> — minimal tahunan atau setelah insiden/perubahan besar.</li>
+  </ol>
+
+  <h2>9. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>NIST CSF</strong> — <code class="inline">https://www.nist.gov/cyberframework</code></li>
+    <li><strong>ISO/IEC 27001</strong> — <code class="inline">https://www.iso.org/standard/27001</code></li>
+    <li><strong>CIS Controls</strong> — <code class="inline">https://www.cisecurity.org/controls</code></li>
+    <li><strong>UU PDP</strong> — <code class="inline">https://peraturan.bpk.go.id</code> (UU No. 27 Tahun 2022)</li>
+    <li><strong>NIST SP 800-30</strong> — <code class="inline">https://csrc.nist.gov/pubs/sp/800/30/r1/final</code></li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="14-grc-compliance" id="quiz14">
+    <h3>📝 Kuis Modul 14</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Kepanjangan GRC yang benar adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> Governance, Risk, Compliance</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> General, Resource, Control</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> Governance, Reporting, Certification</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> Guide, Risk, Checklist</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Lima fungsi inti NIST CSF adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> Plan, Do, Check, Act, Review</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> Identify, Protect, Detect, Respond, Recover</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> Assess, Control, Monitor, Audit, Report</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> Prevent, Detect, Correct, Deter, Recover</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Risiko keamanan umumnya dihitung sebagai…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> Ancaman + Kerentanan</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> Likelihood × Impact</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> Aset ÷ Kontrol</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> Biaya − Manfaat</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. Regulasi yang mewajibkan organisasi memproses kartu kredit memenuhi 12 persyaratan keamanan adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> HIPAA</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> GDPR</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> PCI DSS</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> SOX</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Memindahkan risiko ke pihak lain (misal lewat asuransi siber) termasuk strategi…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> Mitigate</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> Transfer</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> Accept</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> Avoid</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="13-infosec.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Keamanan Informasi (CIA)</span></a>
+    <a href="15-kriptografi.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Kriptografi</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 14. Lanjut ke Modul 15 untuk Kriptografi.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz14', ['a', 'b', 'b', 'c', 'b']);
+  initCompleteButton('14-grc-compliance');
+</script>
+</body>
+</html>

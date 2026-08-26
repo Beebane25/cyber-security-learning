@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 19: Reconnaissance &amp; Scanning (Nmap) — CyberSec Academy</title>
+  <meta name="description" content="Modul 19: Reconnaissance — passive recon (OSINT), active recon, dan Nmap mendalam: scan type, port states, service detection, dan NSE scripts." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 19 · 🎯</div>
+  <h1>Reconnaissance &amp; Scanning (Nmap)</h1>
+  <p class="mh-desc">Serangan yang baik dimulai dari pengintaian yang baik. Kuasai passive recon (OSINT tanpa menyentuh target) dan active recon, plus Nmap secara mendalam: scan type, port states, service detection, dan NSE scripting — tool #1 yang wajib dikuasai.</p>
+</header>
+
+<div class="module-content">
+
+  <div class="info-box danger">
+    <div class="info-box-title">🚨 Etika</div>
+    <p>Scan hanya target yang kamu miliki atau yang diberi izin (program bug bounty, lab). Scanning port orang lain tanpa izin bisa dianggap aktivitas mencurigakan dan melanggar hukum.</p>
+  </div>
+
+  <h2>1. Pengantar Reconnaissance</h2>
+  <p><strong>Reconnaissance (recon)</strong> adalah tahap pertama: mengumpulkan informasi tentang target. Dibagi dua:</p>
+  <ul>
+    <li><strong>Passive recon</strong> — mengumpulkan info <strong>tanpa berinteraksi langsung</strong> dengan target (sulit terdeteksi).</li>
+    <li><strong>Active recon</strong> — berinteraksi langsung dengan target (scanning port, probing service) — berisiko terdeteksi.</li>
+  </ul>
+
+  <h2>2. Passive Recon / OSINT</h2>
+  <p><strong>OSINT</strong> (Open Source Intelligence) = intelijen dari sumber publik. Tool &amp; sumber umum:</p>
+  <ul>
+    <li><strong>Shodan</strong> — mesin pencari perangkat yang terhubung internet (cari kamera, server, IoT terbuka).</li>
+    <li><strong>theHarvester</strong> — kumpulkan email, subdomain, IP dari mesin pencari.</li>
+    <li><strong>whois</strong> — info registrasi domain (pemilik, nameserver).</li>
+    <li><strong>DNS enumeration</strong> — <code class="inline">dig</code>, <code class="inline">dnsrecon</code>, <code class="inline">sublist3r</code> untuk temukan subdomain.</li>
+    <li><strong>Google dorking</strong> — query khusus untuk temukan info tersembunyi.</li>
+  </ul>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — contoh OSINT dasar</span><button class="code-copy">📋 Copy</button></div><pre># Info domain
+whois example.com
+
+# Enumerasi DNS (cari semua record)
+dig example.com ANY
+dnsrecon -d example.com
+
+# Kumpulkan email & subdomain
+theHarvester -d example.com -b google,linkedin</pre></div>
+
+  <h2>3. Active Recon</h2>
+  <p>Setelah passive, lanjut ke <strong>active</strong>: scanning port &amp; service. Ini tahap di mana <strong>Nmap</strong> berperan. Hasil recon menentukan <em>attack surface</em>: port apa terbuka, service apa, versi berapa.</p>
+
+  <h2>4. Nmap Mendalam</h2>
+  <p><strong>Nmap</strong> adalah scanner jaringan standar industri. Scan type utama:</p>
+  <table class="net-table">
+    <tr><th>Scan</th><th>Flag</th><th>Keterangan</th></tr>
+    <tr><td>TCP SYN (half-open)</td><td><code class="inline">-sS</code></td><td>Default &amp; stealthy (tak selesaikan handshake)</td></tr>
+    <tr><td>TCP Connect</td><td><code class="inline">-sT</code></td><td>Handshake penuh (jika SYN tak bisa)</td></tr>
+    <tr><td>UDP scan</td><td><code class="inline">-sU</code></td><td>Cari service UDP (DNS 53, SNMP 161)</td></tr>
+    <tr><td>Version detection</td><td><code class="inline">-sV</code></td><td>Deteksi versi service</td></tr>
+    <tr><td>OS detection</td><td><code class="inline">-O</code></td><td>Tebak sistem operasi target</td></tr>
+    <tr><td>Aggressive</td><td><code class="inline">-A</code></td><td>OS + version + script + traceroute</td></tr>
+  </table>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — contoh nmap lengkap</span><button class="code-copy">📋 Copy</button></div><pre># Scan cepat 1000 port umum
+nmap 192.168.1.10
+
+# Scan semua port + deteksi versi + OS
+nmap -p- -sV -O 192.168.1.10
+
+# Scan UDP (butuh sudo, lambat)
+sudo nmap -sU 192.168.1.10</pre></div>
+
+  <h3>Port States</h3>
+  <p>Hasil scan nmap mengklasifikasikan port jadi beberapa <strong>state</strong>:</p>
+  <table class="net-table">
+    <tr><th>State</th><th>Arti</th></tr>
+    <tr><td><strong>open</strong></td><td>Ada aplikasi yang menerima koneksi — target utama.</td></tr>
+    <tr><td><strong>closed</strong></td><td>Port bisa diakses tapi tak ada service.</td></tr>
+    <tr><td><strong>filtered</strong></td><td>Firewall memblokir — tak bisa tentukan (penting untuk tahu ada firewall).</td></tr>
+    <tr><td><strong>unfiltered</strong></td><td>Port terbuka tapi nmap tak bisa tentukan open/closed.</td></tr>
+    <tr><td><strong>open|filtered</strong></td><td>Umum di UDP scan (tak ada respon jelas).</td></tr>
+  </table>
+
+  <h2>5. Nmap Scripting Engine (NSE)</h2>
+  <p>NSE memungkinkan nmap menjalankan <strong>script otomatis</strong> untuk deteksi lebih dalam (vuln scan, brute force, enum). Contoh:</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — contoh NSE</span><button class="code-copy">📋 Copy</button></div><pre># Scan kerentanan umum
+nmap --script vuln 192.168.1.10
+
+# Enumerasi SMB (Windows file sharing)
+nmap --script smb-enum-shares,smb-enum-users -p 445 192.168.1.10
+
+# Deteksi kerentanan tertentu (misal SMBv1/EternalBlue)
+nmap --script smb-vuln-ms17-010 -p 445 192.168.1.10</pre></div>
+
+  <h2>6. Tutorial Praktik</h2>
+  <ol>
+    <li>Latihan di <strong>scanme.nmap.org</strong> (target resmi untuk latihan scan).</li>
+    <li>Scan lab sendiri (VM Metasploitable) — bandingkan hasil <code class="inline">-sS</code> vs <code class="inline">-sT</code> vs <code class="inline">-sU</code>.</li>
+    <li>Coba deteksi versi &amp; OS, lalu jalankan beberapa NSE script.</li>
+    <li>Latih <strong>interpretasi</strong>: dari daftar port terbuka, tentukan service apa yang mungkin jadi titik serang.</li>
+  </ol>
+
+  <h2>7. Interpretasi Hasil &amp; Prioritasi Serangan</h2>
+  <p>Recon bukan sekadar "menjalankan scan". Kuncinya <strong>membaca hasil</strong>:</p>
+  <ul>
+    <li>Port <code class="inline">445</code> (SMB) terbuka + versi lama → cek EternalBlue (MS17-010).</li>
+    <li>Port <code class="inline">22</code> (SSH) → coba cek banner &amp; apakah ada versi rentan.</li>
+    <li>Port <code class="inline">80/443</code> → lanjut ke web enumeration (gobuster, Burp).</li>
+    <li>Service dengan versi usang → cari CVE terkait di <code class="inline">searchsploit</code> / Exploit-DB.</li>
+  </ul>
+  <p>Hasil recon yang baik langsung mengarah ke <strong>vektor serang paling mungkin</strong> — inilah beda "scanning asal" dengan recon yang matang.</p>
+
+  <h2>8. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>Nmap docs</strong> — <code class="inline">https://nmap.org/book/</code></li>
+    <li><strong>Shodan</strong> — <code class="inline">https://www.shodan.io</code></li>
+    <li><strong>scanme.nmap.org</strong> — target latihan resmi.</li>
+  </ul>
+
+
+  <h2>Timing, Output &amp; Etika Scan</h2>
+  <p>Nmap punya <strong>timing template</strong> <code class="inline">-T0</code> sampai <code class="inline">-T5</code> (paranoid → insane):</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — timing &amp; output</span><button class="code-copy">📋 Copy</button></div><pre>nmap -T4 -sS -p- 192.168.1.10      # cepat untuk internal
+nmap -T2 -sS 10.0.0.0/24           # lebih lambat, lebih stealthy
+
+# Output ke file (untuk dokumentasi & otomasi)
+nmap -oA hasil 192.168.1.10         # hasil.nmap / .xml / .gnmap
+nmap -oG - 192.168.1.10 | grep open # greppable output</pre></div>
+  <p>Selalu ingat: scan agresif bisa <strong>mengganggu service target</strong> (terutama UDP/version scan). Di lingkungan produksi, gunakan scan yang disetujui &amp; terjadwal, dan komunikasikan ke pemilik sistem.</p>
+
+  <h2>OSINT Lanjutan</h2>
+  <p>Selain tool dasar, perkuat passive recon dengan:</p>
+  <ul>
+    <li><strong>Certificate Transparency (crt.sh)</strong> — temukan subdomain dari log sertifikat TLS.</li>
+    <li><strong>Amass</strong> — enumerasi subdomain otomatis dari banyak sumber.</li>
+    <li><strong>Google dorking</strong> — query spesifik: <code class="inline">site:example.com filetype:pdf</code>.</li>
+    <li><strong>Wayback Machine</strong> — lihat versi lama situs untuk info yang sudah dihapus.</li>
+    <li><strong>GitHub dorking</strong> — cari kredensial/key yang bocor di repo publik.</li>
+  </ul>
+  <p>Recon yang baik sering menemukan info sensitif <strong>tanpa pernah menyentuh target langsung</strong> — itulah kekuatan OSINT.</p>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="19-recon-nmap" id="quiz19">
+    <h3>📝 Kuis Modul 19</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Recon yang mengumpulkan info TANPA berinteraksi langsung dengan target disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> Active recon</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> Passive recon / OSINT</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> Exploitation</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> Post-exploitation</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Scan Nmap yang bersifat "half-open" (tak menyelesaikan handshake) dan stealthy adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> -sT (TCP Connect)</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> -sU (UDP)</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> -sS (TCP SYN)</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> -O (OS detection)</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Dalam hasil Nmap, port dengan state "filtered" berarti…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> Service aktif menerima koneksi</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> Firewall memblokir, tak bisa ditentukan</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> Port tertutup rapat</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> Service crash</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. NSE (Nmap Scripting Engine) digunakan untuk…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> Mengganti sistem operasi target</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> Menjalankan script otomatis (vuln scan, enum, brute force)</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> Enkripsi lalu lintas</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> Membuat backdoor</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Mesin pencari untuk menemukan perangkat yang terhubung internet (kamera, IoT, server) adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> Google</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> Shodan</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> Bing</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> Wikipedia</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="18-wireless-security.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Wireless Security</span></a>
+    <a href="20-metasploit.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Exploitation &amp; Metasploit</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 19. Lanjut ke Modul 20 untuk Exploitation &amp; Metasploit.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz19', ['b', 'c', 'b', 'b', 'b']);
+  initCompleteButton('19-recon-nmap');
+</script>
+</body>
+</html>

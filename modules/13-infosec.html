@@ -3,18 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Modul 13: Keamanan Informasi (CIA &amp; Kontrol) — CyberSec Academy</title>
-  <meta name="description" content="Modul 13: Triad CIA, ancaman vs risiko, jenis kontrol keamanan, framework (NIST, ISO 27001), dan prinsip hardening." />
+  <title>Modul 13: Keamanan Informasi (CIA) — CyberSec Academy</title>
+  <meta name="description" content="Modul 13: Keamanan informasi — Triad CIA, ancaman vs risiko vs kerentanan, jenis kontrol keamanan, defense in depth, Zero Trust, dan model ancaman STRIDE." />
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
 </head>
 <body>
 
 <nav class="navbar">
-  <a href="../index.html" class="brand">
-    <span class="logo">🛡️</span>
-    <span>CyberSec Academy</span>
-  </a>
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
   <div class="nav-links">
     <a href="../index.html">Beranda</a>
     <a href="../index.html#modul">Modul</a>
@@ -27,138 +24,125 @@
 <header class="module-hero">
   <div class="mh-num">MODUL 13 · 🛡️</div>
   <h1>Keamanan Informasi (CIA &amp; Kontrol)</h1>
-  <p class="mh-desc">Pahami triad CIA, ancaman vs risiko vs kerentanan, jenis kontrol keamanan, framework (NIST, ISO 27001), dan prinsip hardening. Ini fondasi "berpikir keamanan" secara formal.</p>
+  <p class="mh-desc">Sebelum jadi "hacker", pahami dulu apa yang sebenarnya dilindungi. Modul ini membongkar Triad CIA, beda ancaman/risiko/kerentanan, jenis kontrol keamanan, defense in depth, Zero Trust, dan model ancaman STRIDE — fondasi berpikir seorang security professional.</p>
 </header>
 
 <div class="module-content">
 
-  <h2>1. Triad CIA (Mendalam)</h2>
-  <div class="compare-grid cols-3">
-    <div class="compare-card" style="--card-color:#10b981">
-      <div class="cc-icon">🔒</div>
-      <div class="cc-title">Confidentiality</div>
-      <div class="cc-subtitle">Kerahasiaan</div>
-      <ul class="cc-features">
-        <li><span class="check">✅</span> Hanya pihak berwenang yang akses</li>
-        <li><span class="check">✅</span> Enkripsi, kontrol akses</li>
-      </ul>
-    </div>
-    <div class="compare-card" style="--card-color:#fbbf24">
-      <div class="cc-icon">✅</div>
-      <div class="cc-title">Integrity</div>
-      <div class="cc-subtitle">Keutuhan</div>
-      <ul class="cc-features">
-        <li><span class="check">✅</span> Data utuh, tak diubah sembarangan</li>
-        <li><span class="check">✅</span> Hashing, digital signature</li>
-      </ul>
-    </div>
-    <div class="compare-card" style="--card-color:#22d3ee">
-      <div class="cc-icon">⚡</div>
-      <div class="cc-title">Availability</div>
-      <div class="cc-subtitle">Ketersediaan</div>
-      <ul class="cc-features">
-        <li><span class="check">✅</span> Sistem selalu tersedia</li>
-        <li><span class="check">✅</span> Redundansi, backup, anti-DDoS</li>
-      </ul>
-    </div>
-  </div>
-  <p>Selain CIA, ada konsep <strong>AAA</strong> yang terkait erat:</p>
+  <h2>1. Triad CIA</h2>
+  <p><strong>CIA Triad</strong> adalah tiga pilar inti keamanan informasi — tolok ukur setiap keputusan keamanan:</p>
   <table class="net-table">
-    <tr><th>Konsep</th><th>Fungsi</th><th>Contoh</th></tr>
-    <tr><td>Authentication</td><td>Verifikasi identitas</td><td>Password, fingerprint</td></tr>
-    <tr><td>Authorization</td><td>Hak akses setelah terautentikasi</td><td>Role admin vs user</td></tr>
-    <tr><td>Accounting</td><td>Catat aktivitas (audit)</td><td>Log akses file</td></tr>
+    <tr><th>Pilar</th><th>Arti</th><th>Contoh Pelanggaran</th></tr>
+    <tr><td><strong>Confidentiality</strong></td><td>Data hanya bisa diakses pihak berwenang</td><td>Data bocor, insider membaca data orang lain</td></tr>
+    <tr><td><strong>Integrity</strong></td><td>Data tidak diubah tanpa izin</td><td>Transaksi diubah, website di-deface</td></tr>
+    <tr><td><strong>Availability</strong></td><td>Sistem/data tersedia saat dibutuhkan</td><td>DDoS, ransomware mengunci sistem</td></tr>
   </table>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Trade-off CIA</div>
+    <p>Ketiga pilar sering <strong>saling bertentangan</strong>: enkripsi ekstra (naikkan confidentiality) bisa memperlambat sistem (turunkan availability). Security = seni menyeimbangkan ketiganya sesuai prioritas bisnis.</p>
+  </div>
 
   <h2>2. Ancaman vs Risiko vs Kerentanan</h2>
-  <p>Tiga istilah yang sering tertukar:</p>
+  <p>Tiga istilah yang sering tertukar, padahal berbeda:</p>
   <ul>
-    <li><strong>Vulnerability (kerentanan)</strong> — kelemahan pada sistem (bug, misconfig).</li>
-    <li><strong>Threat (ancaman)</strong> — hal yang bisa mengeksploitasi kerentanan (hacker, malware, bencana).</li>
-    <li><strong>Risk (risiko)</strong> — dampak jika kerentanan dieksploitasi ancaman.</li>
+    <li><strong>Ancaman (threat)</strong> — pihak/kejadian yang berpotensi merugikan (hacker, malware, bencana).</li>
+    <li><strong>Kerentanan (vulnerability)</strong> — kelemahan pada sistem (bug, misconfig, password lemah).</li>
+    <li><strong>Risiko (risk)</strong> — kemungkinan ancaman mengeksploitasi kerentanan &amp; dampaknya.</li>
   </ul>
-  <div class="info-box info">
-    <div class="info-box-title">📐 Rumus Sederhana Risiko</div>
-    <p><strong>Risiko = Kemungkinan (likelihood) × Dampak (impact)</strong>. Kerentanan yang kemungkinannya kecil tapi dampaknya besar (misal kebocoran data nasabah) tetap harus ditangani serius.</p>
+  <p>Rumusnya: <strong>Risiko = Ancaman × Kerentanan × Dampak</strong>. Tidak ada ancaman tanpa kerentanan; tidak ada risiko tanpa keduanya bertemu.</p>
+  <div class="info-box warning">
+    <div class="info-box-title">⚠️ Vulnerability ≠ Exploit</div>
+    <p>Kerentanan adalah <strong>potensi</strong>; <strong>exploit</strong> adalah kode/teknik yang benar-benar memanfaatkannya. Banyak kerentanan tak pernah dieksploitasi — tapi tetap harus dipatch, karena musuh hanya perlu satu yang terlewat.</p>
   </div>
 
   <h2>3. Jenis Ancaman</h2>
   <table class="net-table">
-    <tr><th>Ancaman</th><th>Deskripsi</th></tr>
-    <tr><td>Malware</td><td>Virus, worm, trojan, ransomware</td></tr>
-    <tr><td>Phishing</td><td>Kamuflase untuk mencuri kredensial</td></tr>
-    <tr><td>DDoS</td><td>Membanjiri sistem sampai lumpuh</td></tr>
-    <tr><td>Insider threat</td><td>Ancaman dari orang dalam</td></tr>
-    <tr><td>APT</td><td>Advanced Persistent Threat (serangan terarah & bertahan lama)</td></tr>
-    <tr><td>Zero-day</td><td>Kerentanan yang belum diketahui vendor</td></tr>
+    <tr><th>Kategori</th><th>Contoh</th></tr>
+    <tr><td>Malware</td><td>Virus, worm, trojan, ransomware, spyware</td></tr>
+    <tr><td>Serangan jaringan</td><td>DDoS, sniffing, MITM, spoofing</td></tr>
+    <tr><td>Social engineering</td><td>Phishing, pretexting, baiting</td></tr>
+    <tr><td>Insider threat</td><td>Karyawan nakal / ceroboh</td></tr>
+    <tr><td>Advanced persistent threat (APT)</td><td>Aktor negara, serangan terarah jangka panjang</td></tr>
+    <tr><td>Bencana fisik</td><td>Kebakaran, banjir, pemadaman listrik</td></tr>
   </table>
 
   <h2>4. Jenis Kontrol Keamanan</h2>
-  <table class="spec-table">
-    <tr><th>Jenis</th><th>Fungsi</th><th>Contoh</th></tr>
-    <tr><td>Preventive</td><td class="ok">Mencegah insiden</td><td>Firewall, enkripsi, MFA</td></tr>
-    <tr><td>Detective</td><td>Mendeteksi insiden</td><td>IDS, log monitoring, antivirus</td></tr>
-    <tr><td>Corrective</td><td>Memulihkan setelah insiden</td><td>Backup, patch, incident response</td></tr>
-  </table>
-  <p>Kontrol juga bisa dikelompokkan jadi <strong>fisik</strong> (kunci, CCTV), <strong>teknis</strong> (firewall, ACL), dan <strong>administratif</strong> (kebijakan, pelatihan).</p>
-
-  <h2>5. Framework &amp; Standar</h2>
+  <p>Kontrol keamanan diklasifikasikan dua cara — <strong>berdasarkan bentuk</strong> dan <strong>berdasarkan fungsi</strong>:</p>
   <table class="net-table">
-    <tr><th>Framework</th><th>Fokus</th><th>Asal</th></tr>
-    <tr><td>NIST CSF</td><td>Kerangka keamanan siber (Identify-Protect-Detect-Respond-Recover)</td><td>US NIST</td></tr>
-    <tr><td>ISO/IEC 27001</td><td>Standar Sistem Manajemen Keamanan Informasi (ISMS)</td><td>ISO</td></tr>
-    <tr><td>CIS Controls</td><td>18 kontrol teknis prioritas</td><td>Center for Internet Security</td></tr>
-    <tr><td>MITRE ATT&amp;CK</td><td>Taksonomi teknik &amp; taktik penyerang</td><td>MITRE</td></tr>
+    <tr><th>Bentuk</th><th>Contoh</th></tr>
+    <tr><td>Administrative</td><td>Kebijakan, training, screening karyawan</td></tr>
+    <tr><td>Technical (Logical)</td><td>Firewall, MFA, enkripsi, antivirus</td></tr>
+    <tr><td>Physical</td><td>Kunci, CCTV, badge akses, mantrap</td></tr>
+  </table>
+  <table class="net-table">
+    <tr><th>Fungsi</th><th>Tujuan</th><th>Contoh</th></tr>
+    <tr><td>Preventive</td><td>Mencegah serangan</td><td>Firewall, MFA</td></tr>
+    <tr><td>Detective</td><td>Mendeteksi serangan</td><td>IDS, logging, SIEM</td></tr>
+    <tr><td>Corrective</td><td>Memulihkan setelah serangan</td><td>Backup, restore</td></tr>
+    <tr><td>Deterrent</td><td>Menangkal lewat ancaman hukuman</td><td>Kebijakan, sanksi</td></tr>
   </table>
 
-  <h2>6. Prinsip Hardening</h2>
+  <h2>5. Defense in Depth</h2>
+  <p>Prinsip <strong>defense in depth</strong>: jangan bergantung pada satu kontrol — susun <strong>lapisan pertahanan berlapis</strong>, sehingga bila satu lapis tembus, lapis berikutnya masih menahan.</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">lapisan pertahanan (luar → dalam)</span><button class="code-copy">📋 Copy</button></div><pre>Perimeter (firewall, WAF)
+  → Jaringan (segmentasi, IDS/IPS)
+    → Host (antivirus, EDR, hardening)
+      → Aplikasi (validasi input, least privilege)
+        → Data (enkripsi, backup, DLP)</pre></div>
+
+  <h2>6. Zero Trust</h2>
+  <p><strong>Zero Trust</strong> menolak asumsi lama "yang di dalam jaringan pasti terpercaya". Prinsipnya <strong>"never trust, always verify"</strong>:</p>
   <ul>
-    <li><strong>Least privilege</strong> — beri hak seminimal mungkin yang diperlukan.</li>
-    <li><strong>Defense in depth</strong> — lapisan pertahanan berlapis (bukan cuma satu firewall).</li>
-    <li><strong>Segmentation</strong> — pisahkan jaringan kritis.</li>
-    <li><strong>Patch management</strong> — rutin update menutup kerentanan.</li>
-    <li><strong>Disable unused services</strong> — matikan yang tak dipakai, kurangi permukaan serang.</li>
+    <li>Verifikasi <strong>setiap</strong> request, dari dalam maupun luar.</li>
+    <li>Least privilege access — akses minimum yang dibutuhkan.</li>
+    <li>Micro-segmentation — batasi pergerakan lateral.</li>
+    <li>Asumsikan <em>breach</em> — rancang seolah musuh sudah di dalam.</li>
   </ul>
-  <div class="info-box warning">
-    <div class="info-box-title">⚠️ Hardening Itu Berkelanjutan</div>
-    <p>Hardening bukan proyek sekali selesai — ini proses terus-menerus: audit → perbaiki → pantau → ulangi. Kerentanan baru muncul setiap hari.</p>
-  </div>
 
-  <h2>7. Zero Trust &amp; Defense in Depth</h2>
-  <p>Dua filosofi keamanan modern yang wajib kamu pahami:</p>
+  <h2>7. Model Ancaman: STRIDE</h2>
+  <p><strong>STRIDE</strong> (Microsoft) adalah kerangka untuk mengidentifikasi ancaman berdasarkan <strong>apa yang bisa dilanggar</strong>. Berguna saat mendesain sistem (threat modeling):</p>
   <table class="net-table">
-    <tr><th>Konsep</th><th>Prinsip Inti</th><th>Contoh Penerapan</th></tr>
-    <tr><td>Defense in Depth</td><td>Banyak lapisan pertahanan (bukan satu tembok)</td><td>Firewall + IDS + enkripsi + backup + awareness</td></tr>
-    <tr><td>Zero Trust</td><td>"Jangan pernah percaya, selalu verifikasi"</td><td>Autentikasi tiap akses, MFA, least privilege, mikro-segmentasi</td></tr>
+    <tr><th>Huruf</th><th>Ancaman</th><th>Melanggar</th><th>Contoh</th></tr>
+    <tr><td>S</td><td>Spoofing</td><td>Authentication</td><td>Memalsukan identitas/alamat</td></tr>
+    <tr><td>T</td><td>Tampering</td><td>Integrity</td><td>Mengubah data saat transit</td></tr>
+    <tr><td>R</td><td>Repudiation</td><td>Non-repudiation</td><td>Menyangkal aksi (tanpa log/signature)</td></tr>
+    <tr><td>I</td><td>Information Disclosure</td><td>Confidentiality</td><td>Data bocor ke pihak tak berhak</td></tr>
+    <tr><td>D</td><td>Denial of Service</td><td>Availability</td><td>Membuat sistem tak tersedia</td></tr>
+    <tr><td>E</td><td>Elevation of Privilege</td><td>Authorization</td><td>Naik dari user biasa ke admin</td></tr>
   </table>
   <div class="info-box tip">
-    <div class="info-box-title">💡 Analogi</div>
-    <p><strong>Defense in depth</strong> = kastil dengan parit, tembok, gerbang, dan penjaga — kalau satu lapis jebol, masih ada lapis lain. <strong>Zero trust</strong> = bahkan orang di dalam kastil pun harus tunjukkan ID tiap kali masuk ruangan. Keduanya saling melengkapi.</p>
+    <div class="info-box-title">💡 Cara Pakai STRIDE</div>
+    <p>Untuk tiap komponen sistem, tanyakan: "bagaimana komponen ini bisa di-<em>spoof</em>, di-<em>tamper</em>, dst?" Hasilnya jadi daftar ancaman → diprioritaskan → ditentukan mitigasinya. Ini jembatan dari "belajar teori" ke "mendesain sistem aman".</p>
   </div>
 
-  <h2>8. Model Ancaman: STRIDE (Mendalam)</h2>
-  <p>STRIDE adalah kerangka untuk mengkategorikan ancaman berdasarkan jenisnya:</p>
-  <table class="spec-table">
-    <tr><th>Huruf</th><th>Ancaman</th><th>Contoh</th></tr>
-    <tr><td>S</td><td class="no">Spoofing</td><td>Memalsukan identitas (email palsu)</td></tr>
-    <tr><td>T</td><td class="no">Tampering</td><td>Mengubah data (modifikasi transaksi)</td></tr>
-    <tr><td>R</td><td class="no">Repudiation</td><td>Menyangkal perbuatan (tanpa log/audit)</td></tr>
-    <tr><td>I</td><td class="no">Information Disclosure</td><td>Data bocor (kebocoran database)</td></tr>
-    <tr><td>D</td><td class="no">Denial of Service</td><td>Lumpuhkan layanan (DDoS)</td></tr>
-    <tr><td>E</td><td class="no">Elevation of Privilege</td><td>Naikkan hak (PrivEsc)</td></tr>
-  </table>
-  <div class="info-box info">
-    <div class="info-box-title">🔍 Kenapa STRIDE Berguna</div>
-    <p>Saat mengaudit sistem, STRIDE memberimu daftar periksa: "Apakah ada celah spoofing? Bisakah data di-tamper? Apakah ada repudiation?" Ini kerangka berpikir sistematis, bukan menebak acak.</p>
-  </div>
-
-  <h2>9. Referensi &amp; Sumber</h2>
+  <h2>8. Referensi &amp; Sumber</h2>
   <ul>
-    <li><strong>NIST Cybersecurity Framework</strong> — <code class="inline">https://www.nist.gov/cyberframework</code></li>
-    <li><strong>ISO/IEC 27001</strong> — <code class="inline">https://www.iso.org/standard/27001</code></li>
-    <li><strong>CIS Controls</strong> — <code class="inline">https://www.cisecurity.org/controls</code></li>
-    <li><strong>MITRE ATT&amp;CK</strong> — <code class="inline">https://attack.mitre.org</code></li>
+    <li><strong>NIST Glossary</strong> — <code class="inline">https://csrc.nist.gov/glossary</code></li>
+    <li><strong>OWASP Threat Modeling</strong> — <code class="inline">https://owasp.org/www-community/Threat_Modeling</code></li>
+    <li><strong>STRIDE (Microsoft)</strong> — <code class="inline">https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats</code></li>
   </ul>
+  <p>Lanjut ke <strong>Modul 14 (GRC &amp; Compliance)</strong> untuk framework (NIST CSF, ISO 27001) dan manajemen risiko secara sistematis.</p>
+
+
+  <h2>Aset &amp; Klasifikasi Data</h2>
+  <p>Sebelum melindungi, kamu harus tahu <strong>apa yang dilindungi</strong>. <strong>Aset</strong> adalah segala sesuatu yang bernilai: data, sistem, aplikasi, orang, dan reputasi. Klasifikasi data menentukan tingkat perlindungan yang proporsional:</p>
+  <ul>
+    <li><strong>Public</strong> — boleh diakses siapa pun (halaman web umum).</li>
+    <li><strong>Internal</strong> — hanya untuk karyawan (kebijakan internal).</li>
+    <li><strong>Confidential</strong> — terbatas pada pihak tertentu (data pelanggan, rahasia dagang).</li>
+    <li><strong>Restricted/Secret</strong> — dampak besar jika bocor (data kesehatan, kartu kredit).</li>
+  </ul>
+  <p>Semakin tinggi klasifikasinya, semakin ketat kontrolnya. Ini juga mendasari <strong>data minimization</strong>: jangan simpan data sensitif yang tak benar-benar dibutuhkan — data yang tidak ada, tidak bisa bocor.</p>
+
+  <h2>Budaya Keamanan (Security Awareness)</h2>
+  <p>Manusia adalah lapisan pertama — sekaligus paling sering ditembus lewat <strong>social engineering</strong>. Program awareness yang baik bukan sekadar "jangan klik link", tapi:</p>
+  <ul>
+    <li><strong>Simulasi phishing</strong> berkala untuk melatih refleks karyawan.</li>
+    <li><strong>Pelaporan insiden yang mudah</strong> — karyawan tidak takut melapor.</li>
+    <li><strong>Password hygiene &amp; MFA</strong> sebagai kebiasaan, bukan beban.</li>
+    <li><strong>Kebijakan meja bersih &amp; layar terkunci</strong> untuk keamanan fisik.</li>
+  </ul>
+  <p>Teknologi secanggih apa pun bisa runtuh karena satu karyawan yang tertipu. Keamanan adalah <strong>kerja sama manusia + proses + teknologi</strong>.</p>
 
   <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
 
@@ -167,43 +151,43 @@
     <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
 
     <div class="quiz-question">
-      <div class="q-text">1. "Integrity" dalam triad CIA berarti…</div>
-      <label class="quiz-option"><input type="radio" name="q1" value="a"> Data hanya diakses pihak berwenang</label>
-      <label class="quiz-option"><input type="radio" name="q1" value="b"> Data tidak diubah tanpa izin</label>
-      <label class="quiz-option"><input type="radio" name="q1" value="c"> Sistem selalu tersedia</label>
-      <label class="quiz-option"><input type="radio" name="q1" value="d"> Data terenkripsi</label>
+      <div class="q-text">1. Tiga pilar CIA Triad adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> Control, Integrity, Access</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> Confidentiality, Integrity, Availability</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> Confidentiality, Identity, Authentication</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> Control, Incident, Audit</label>
     </div>
 
     <div class="quiz-question">
-      <div class="q-text">2. Kelemahan pada sistem (bug/misconfig) disebut…</div>
-      <label class="quiz-option"><input type="radio" name="q2" value="a"> Threat</label>
-      <label class="quiz-option"><input type="radio" name="q2" value="b"> Risk</label>
-      <label class="quiz-option"><input type="radio" name="q2" value="c"> Vulnerability</label>
+      <div class="q-text">2. Kelemahan pada sistem (bug/misconfig) yang bisa dieksploitasi disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> Ancaman</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> Risiko</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> Kerentanan (vulnerability)</label>
       <label class="quiz-option"><input type="radio" name="q2" value="d"> Exploit</label>
     </div>
 
     <div class="quiz-question">
-      <div class="q-text">3. Kontrol yang bertujuan MENGGEGAH insiden (misal firewall) disebut…</div>
+      <div class="q-text">3. Firewall dan MFA termasuk kontrol berfungsi…</div>
       <label class="quiz-option"><input type="radio" name="q3" value="a"> Detective</label>
-      <label class="quiz-option"><input type="radio" name="q3" value="b"> Corrective</label>
-      <label class="quiz-option"><input type="radio" name="q3" value="c"> Preventive</label>
-      <label class="quiz-option"><input type="radio" name="q3" value="d"> Reactive</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> Preventive</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> Corrective</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> Deterrent</label>
     </div>
 
     <div class="quiz-question">
-      <div class="q-text">4. Prinsip memberikan hak akses seminimal mungkin disebut…</div>
+      <div class="q-text">4. Prinsip "never trust, always verify" adalah inti dari…</div>
       <label class="quiz-option"><input type="radio" name="q4" value="a"> Defense in depth</label>
-      <label class="quiz-option"><input type="radio" name="q4" value="b"> Least privilege</label>
-      <label class="quiz-option"><input type="radio" name="q4" value="c"> Zero trust</label>
-      <label class="quiz-option"><input type="radio" name="q4" value="d"> Hardening</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> Zero Trust</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> Least privilege</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> STRIDE</label>
     </div>
 
     <div class="quiz-question">
-      <div class="q-text">5. Kerentanan yang belum diketahui vendor / belum ada patch-nya disebut…</div>
-      <label class="quiz-option"><input type="radio" name="q5" value="a"> APT</label>
-      <label class="quiz-option"><input type="radio" name="q5" value="b"> Zero-day</label>
-      <label class="quiz-option"><input type="radio" name="q5" value="c"> Ransomware</label>
-      <label class="quiz-option"><input type="radio" name="q5" value="d"> Rootkit</label>
+      <div class="q-text">5. Dalam STRIDE, huruf "E" (Elevation of Privilege) melanggar…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> Authentication</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> Authorization</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> Confidentiality</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> Availability</label>
     </div>
 
     <button class="quiz-btn">Periksa Jawaban</button>
@@ -212,18 +196,18 @@
 
   <div class="module-nav">
     <a href="12-web-fundamentals.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Web Fundamentals</span></a>
-    <a href="14-kriptografi.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Kriptografi</span></a>
+    <a href="14-grc-compliance.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">GRC &amp; Compliance</span></a>
   </div>
 
 </div>
 
 <footer class="footer">
-  <p>🛡️ CyberSec Academy — Modul 13. Lanjut ke Modul 14 untuk Kriptografi.</p>
+  <p>🛡️ CyberSec Academy — Modul 13. Lanjut ke Modul 14 untuk GRC &amp; Compliance.</p>
 </footer>
 
 <script src="../js/app.js"></script>
 <script>
-  initQuiz('quiz13', ['b', 'c', 'c', 'b', 'b']);
+  initQuiz('quiz13', ['b', 'c', 'b', 'b', 'b']);
   initCompleteButton('13-infosec');
 </script>
 </body>

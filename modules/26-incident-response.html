@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 26: Incident Response — CyberSec Academy</title>
+  <meta name="description" content="Modul 26: Incident Response — siklus NIST/SANS, preparation, detection, containment, eradication, recovery, dan post-incident lessons learned." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚨</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 26 · 🚨</div>
+  <h1>Incident Response</h1>
+  <p class="mh-desc">Serangan pasti terjadi — yang membedakan organisasi matang adalah seberapa cepat &amp; terstruktur mereka merespons. Kuasai siklus incident response NIST/SANS: persiapan, deteksi, containment, eradication, recovery, dan lessons learned.</p>
+</header>
+
+<div class="module-content">
+
+  <h2>1. Apa itu Insiden &amp; Incident Response?</h2>
+  <p><strong>Insiden keamanan</strong> = pelanggaran kebijakan keamanan atau ancaman nyata terhadap kerahasiaan/integritas/ketersediaan sistem. <strong>Incident Response (IR)</strong> adalah proses terstruktur untuk mendeteksi, membatasi, memulihkan, dan belajar dari insiden.</p>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Event vs Incident</div>
+    <p>Tidak semua <strong>event</strong> (kejadian normal, seperti login gagal sekali) adalah <strong>incident</strong>. Incident adalah event yang mengindikasikan <em>pelanggaran nyata</em>. Tugas triage: memisahkan noise dari sinyal.</p>
+  </div>
+
+  <h2>2. Siklus Incident Response (NIST SP 800-61)</h2>
+  <p>Kerangka paling umum, empat fase:</p>
+  <ol>
+    <li><strong>Preparation</strong> — siapkan tim, tools, playbook, komunikasi SEBELUM insiden.</li>
+    <li><strong>Detection &amp; Analysis</strong> — deteksi insiden dan tentukan tingkat keparahannya.</li>
+    <li><strong>Containment, Eradication &amp; Recovery</strong> — batasi, bersihkan, pulihkan.</li>
+    <li><strong>Post-Incident Activity</strong> — lessons learned &amp; perbaikan proses.</li>
+  </ol>
+  <p>Varian SANS (<strong>PICERL</strong>) membagi lebih rinci: <em>Preparation → Identification → Containment → Eradication → Recovery → Lessons Learned</em>.</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">metrik — ukur efektivitas IR</span><button class="code-copy">📋 Copy</button></div><pre>MTTD = Mean Time to Detect      (semakin kecil semakin baik)
+MTTR = Mean Time to Respond/Recover
+
+# Target umum: MTTD < 1 jam, MTTR < 24 jam.
+# Insiden yang tak terdeteksi berbulan-bulan (dwell time) = kerugian besar.</pre></div>
+
+  <h2>3. Fase 1: Preparation (Persiapan)</h2>
+  <p>Fase terpenting — kebanyakan organisasi gagal karena tidak siap. Elemen kunci:</p>
+  <ul>
+    <li><strong>CSIRT / IR Team</strong> — tetapkan peran: incident handler, forensik, komunikasi, manajemen.</li>
+    <li><strong>IR Plan &amp; Playbook</strong> — prosedur tertulis per jenis insiden (ransomware, data breach, DDoS).</li>
+    <li><strong>Tools</strong> — SIEM, EDR, ticketing, forensik, komunikasi out-of-band (terpisah dari jaringan yang mungkin kena).</li>
+    <li><strong>Kontak &amp; eskalsasi</strong> — siapa dihubungi saat jam 3 pagi?</li>
+    <li><strong>Baseline</strong> — dokumentasi "normal" agar anomali mudah dikenali.</li>
+  </ul>
+
+  <h2>4. Fase 2: Detection &amp; Analysis</h2>
+  <p>Sumber deteksi: alert SIEM, EDR, laporan pengguna, monitoring, threat intel (modul 25). Proses analisis:</p>
+  <ol>
+    <li><strong>Triage</strong> — validasi apakah alert benar-benar insiden (false positive?).</li>
+    <li><strong>Klasifikasi</strong> — tentukan severity: P1 (kritis) sampai P4 (rendah).</li>
+    <li><strong>Analisis</strong> — kumpulkan bukti, pahami scope &amp; dampak, dokumentasikan timeline.</li>
+  </ol>
+  <table class="net-table">
+    <tr><th>Severity</th><th>Contoh</th><th>Respon</th></tr>
+    <tr><td>P1 Kritis</td><td>Ransomware aktif, data breach besar</td><td>Respon segera, eskalasi penuh, 24/7</td></tr>
+    <tr><td>P2 Tinggi</td><td>Malware di server produksi</td><td>Respon cepat (jam), eskalasi tim inti</td></tr>
+    <tr><td>P3 Sedang</td><td>Akun user terkompromi</td><td>Respon terjadwal</td></tr>
+    <tr><td>P4 Rendah</td><td>Phishing tertangkap filter</td><td>Catat, pantau</td></tr>
+  </table>
+
+  <h2>5. Fase 3a: Containment (Pembatasan)</h2>
+  <p>Tujuan: <strong>hentikan penyebaran</strong> tanpa merusak bukti. Dua tahap:</p>
+  <ul>
+    <li><strong>Short-term containment</strong> — tindakan cepat: isolasi host dari jaringan, blokir IP C2, nonaktifkan akun.</li>
+    <li><strong>Long-term containment</strong> — perbaikan sementara yang lebih permanen sambil menunggu eradication.</li>
+  </ul>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — contoh isolasi cepat host di Linux</span><button class="code-copy">📋 Copy</button></div><pre># Isolasi dari jaringan (blokir semua traffic kecuali konsol forensik)
+sudo iptables -P INPUT DROP
+sudo iptables -P OUTPUT DROP
+sudo iptables -P FORWARD DROP
+
+# Nonaktifkan akun yang dicurigai
+sudo passwd -l <username>   # Linux
+# net user <username> /active:no   # Windows</pre></div>
+  <div class="info-box warning">
+    <div class="info-box-title">⚠️ Jangan Buru-buru Matikan Mesin</div>
+    <p>Mematikan mesin (power off) bisa <strong>menghancurkan bukti di RAM</strong> (malware fileless, kunci enkripsi). Prioritaskan capture forensik (image disk + memory dump) SEBELUM mematikan, bila memungkinkan.</p>
+  </div>
+
+  <h2>6. Fase 3b: Eradication &amp; Recovery</h2>
+  <p><strong>Eradication</strong> — hilangkan akar penyebab: hapus malware, tutup backdoor, patch kerentanan, reset kredensial yang bocor, rebuild sistem bila perlu.</p>
+  <p><strong>Recovery</strong> — kembalikan sistem ke produksi secara bertahap &amp; terverifikasi:</p>
+  <ol>
+    <li>Restore dari backup bersih (pastikan backup tidak ikut terinfeksi).</li>
+    <li>Patch &amp; hardening sebelum online kembali.</li>
+    <li>Monitoring ketat pasca-pemulihan (pastikan musuh tidak masuk lagi).</li>
+    <li>Verifikasi integritas &amp; fungsionalitas.</li>
+  </ol>
+
+  <h2>7. Fase 4: Post-Incident (Lessons Learned)</h2>
+  <p>Tanpa fase ini, organisasi akan mengulang kesalahan yang sama. Output-nya:</p>
+  <ul>
+    <li><strong>Incident report</strong> — kronologi, akar penyebab, dampak, tindakan yang diambil.</li>
+    <li><strong>Lessons learned</strong> — apa yang berjalan baik/buruk, gap yang ditemukan.</li>
+    <li><strong>Action items</strong> — perbaikan konkret dengan pemilik &amp; tenggat.</li>
+    <li><strong>Update playbook &amp; deteksi</strong> — ubah insiden menjadi intelijen untuk mencegah terulang.</li>
+  </ul>
+
+  <h2>8. Forensik dalam IR: Order of Volatility</h2>
+  <p>Saat mengumpulkan bukti, kumpulkan dari yang <strong>paling mudah hilang</strong> lebih dulu:</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">urutan — paling volatil dulu</span><button class="code-copy">📋 Copy</button></div><pre>1. CPU registers & cache
+2. RAM (memory dump)          ← fileless malware, password di memori
+3. Swap / paging file
+4. Network state (koneksi aktif, ARP, routing)
+5. Disk (image forensik)
+6. Log jarak jauh (SIEM, server)
+7. Backup / arsip</pre></div>
+  <p>Jaga <strong>chain of custody</strong> (rantai kepemilikan bukti) agar bukti sah di pengadilan: dokumentasikan siapa memegang bukti, kapan, dan apa yang dilakukan.</p>
+
+  <h2>9. Tools &amp; Sumber</h2>
+  <ul>
+    <li><strong>SIEM</strong> — Splunk, Elastic Security, Wazuh (open-source).</li>
+    <li><strong>EDR</strong> — CrowdStrike, SentinelOne, Microsoft Defender for Endpoint.</li>
+    <li><strong>Forensik</strong> — Autopsy/Sleuth Kit, Volatility (memory), FTK Imager.</li>
+    <li><strong>NIST SP 800-61 Rev.2</strong> — <code class="inline">https://csrc.nist.gov/pubs/sp/800/61/r2/final</code></li>
+    <li><strong>SANS Incident Handler's Handbook</strong> — <code class="inline">https://www.sans.org/white-papers/33901/</code></li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="26-incident-response" id="quiz26">
+    <h3>📝 Kuis Modul 26</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Empat fase incident response menurut NIST SP 800-61 adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> Plan, Build, Run, Audit</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> Preparation; Detection &amp; Analysis; Containment/Eradication/Recovery; Post-Incident</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> Identify, Protect, Detect, Respond</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> Recon, Exploit, Persist, Exfiltrate</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Tujuan utama fase containment adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> Menghapus malware dari sistem</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> Menghentikan penyebaran insiden tanpa merusak bukti</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> Menulis laporan akhir</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> Memperbaiki kerentanan</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Dalam "order of volatility", bukti yang harus dikumpulkan PALING dulu adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> Disk image</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> Backup tape</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> RAM / memory dump</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> Log SIEM jarak jauh</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. MTTR adalah singkatan dari…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> Mean Time To Respond / Recover</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> Maximum Time To Reset</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> Mean Time To Report</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> Minimum Threshold To Respond</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Tindakan paling TEPAT saat menemukan host terinfeksi ransomware yang masih berjalan adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> Langsung matikan listrik host</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> Isolasi dari jaringan, lalu capture forensik (disk + memory) sebelum mematikan</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> Biarkan berjalan sambil diamati berhari-hari</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> Hapus semua log agar bersih</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="25-threat-intel-mitre.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Threat Intelligence &amp; MITRE</span></a>
+    <a href="27-cloud-security.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Cloud Security</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 26. Lanjut ke Modul 27 untuk Cloud Security.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz26', ['b', 'b', 'c', 'a', 'b']);
+  initCompleteButton('26-incident-response');
+</script>
+</body>
+</html>
