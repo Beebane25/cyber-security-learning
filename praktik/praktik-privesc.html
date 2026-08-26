@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privilege Escalation — Praktik — CyberSec Academy</title>
+  <meta name="description" content="Lab Privilege Escalation: enumeration, SUID/sudo/cron, kernel exploit Linux, service misconfig & token Windows." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⬆️</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="index.html" class="active">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">PRAKTIK · KATEGORI 6 · ⬆️</div>
+  <h1>Privilege Escalation</h1>
+  <p class="mh-desc">Menaikkan hak dari user biasa ke root/SYSTEM. Dari enumeration dasar sampai teknik profesional di Linux &amp; Windows.</p>
+</header>
+
+<div class="module-content">
+
+  <div class="info-box danger">
+    <div class="info-box-title">🚨 Hanya di lab</div>
+    <p>Praktik di mesin lab (TryHackMe room PrivEsc, atau VM sendiri). Jangan menaikkan hak di sistem orang lain.</p>
+  </div>
+
+  <h2 style="color:var(--cyan);">📚 Teori &amp; Konsep Dasar</h2>
+  <p><strong>Privilege Escalation (PrivEsc)</strong> adalah proses memperoleh hak yang lebih tinggi dari yang seharusnya — biasanya dari user biasa menjadi <strong>root (Linux)</strong> atau <strong>SYSTEM/Administrator (Windows)</strong>. Ini langkah wajib setelah kamu dapat foothold, karena user biasa jarang punya akses penuh.</p>
+  <p>Prinsip dasarnya sederhana: sistem harus menjalankan sesuatu dengan hak tinggi (service, cron, SUID binary). Kalau ada <strong>salah konfigurasi</strong> yang membuat user biasa bisa "menumpang" hak tinggi itu, di situlah celah PrivEsc muncul.</p>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Rumus PrivEsc</div>
+    <p><strong>Enumeration (90%) → Identifikasi celah → Eksploitasi (10%)</strong>. Kebanyakan pemula langsung cari "kernel exploit" padahal celah paling umum justru <em>misconfig sederhana</em>: sudo yang longgar, SUID binary, cron writable, atau service Windows yang salah path. Enumeration yang teliti = kunci segalanya.</p>
+  </div>
+
+  <h2 style="color:var(--gold);">🌿 Level Menengah</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 1 — Enumeration (Fondasi PrivEsc)</h3><span class="path-level level-menengah">Menengah</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Menguasai perintah enumeration untuk mengumpulkan info sistem — 90% PrivEsc adalah enumeration.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>SSH ke mesin lab sebagai user biasa.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Jalankan checklist enum lengkap:</div></div>
+    <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre>id; whoami; uname -a
+sudo -l
+find / -perm -4000 2&gt;/dev/null
+crontab -l; ls -la /etc/cron*
+cat /etc/passwd; ls -la /home
+env; ss -tulnp</pre></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Analisis output: cari izin aneh, SUID, cron, sudo yang bisa dieksploitasi.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu punya "peta serangan" PrivEsc dari hasil enumeration.</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 2 — Linux PrivEsc: SUID, sudo &amp; cron</h3><span class="path-level level-menengah">Menengah</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Mengeksploitasi misconfig SUID/sudo/cron untuk dapat root.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Cek sudo: <code class="inline">sudo -l</code> — misal user boleh jalankan <code class="inline">find</code> tanpa password.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Eksploitasi sudo find: <code class="inline">sudo find / -name x -exec /bin/sh \;</code> → shell root.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Cek SUID: <code class="inline">find / -perm -4000</code>, cari binary di GTFOBins yang bisa dieksploitasi.</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Cek cron: cari script yang dijalankan root tapi bisa kamu tulis → sisipkan reverse shell.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu bisa naik ke root lewat minimal 1 vektor (sudo/SUID/cron).</p></div>
+  </div>
+
+  <h2 style="color:var(--accent);">🔥 Level Lanjut</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 3 — Linux Kernel Exploit</h3><span class="path-level level-lanjut">Lanjut</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Memanfaatkan kerentanan kernel lama untuk eskalasi instan ke root.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Catat versi kernel: <code class="inline">uname -a</code>.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Cari exploit yang cocok (searchsploit / internet) untuk versi itu (misal DirtyCow, overlayfs).</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Compile &amp; jalankan exploit di mesin lab.</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Verifikasi <code class="inline">whoami</code> = root.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu paham pentingnya patch kernel &amp; cara kerja kernel exploit.</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 4 — Windows PrivEsc: Service Misconfig</h3><span class="path-level level-lanjut">Lanjut</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Mengeksploitasi service Windows yang salah konfigurasi untuk jadi SYSTEM.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Enum: <code class="inline">whoami /priv</code>, <code class="inline">wmic service get name,pathname,startmode</code>.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Cari service yang path-nya bisa kamu tulis / tanpa kutip (unquoted path).</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Ganti binary service dengan payload (misal exe reverse shell) lalu restart service.</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Dapat shell sebagai SYSTEM.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu bisa PrivEsc Windows lewat service misconfig — vektor paling klasik.</p></div>
+  </div>
+
+  <h2 style="color:var(--purple);">👑 Level Profesional</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 5 — Windows Token Impersonation (Potato)</h3><span class="path-level level-profesional">Profesional</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Mengeksploitasi privilege SeImpersonate dengan serangan Potato untuk dapat SYSTEM.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Cek privilege: <code class="inline">whoami /priv</code> → cari <strong>SeImpersonatePrivilege</strong>.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Jika ada (misal akun service/IIS), gunakan tool JuicyPotato / PrintSpoofer.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Jalankan exploit untuk meniru token SYSTEM → dapat shell SYSTEM.</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Verifikasi akses SYSTEM, lakukan hashdump untuk bukti.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu menguasai teknik PrivEsc Windows tingkat profesional (token abuse).</p></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="index.html"><span class="nav-dir">← Kembali</span><span class="nav-title">Semua Kategori</span></a>
+    <a href="praktik-password.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Password &amp; Kriptografi</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>⬆️ CyberSec Academy — Praktik Kategori 6. Hanya di mesin lab milik sendiri.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+</body>
+</html>

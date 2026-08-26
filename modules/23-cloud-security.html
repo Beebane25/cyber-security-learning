@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 23: Cloud Security — CyberSec Academy</title>
+  <meta name="description" content="Modul 23: Shared responsibility model, IAM, misconfig cloud, keamanan AWS/Azure/GCP, dan tooling." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand">
+    <span class="logo">🛡️</span>
+    <span>CyberSec Academy</span>
+  </a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 23 · ☁️</div>
+  <h1>Cloud Security</h1>
+  <p class="mh-desc">Pelajari shared responsibility model, IAM, misconfig cloud, keamanan AWS/Azure/GCP, dan tooling. Sebagian besar infrastruktur modern kini ada di cloud — mengamankannya adalah skill yang sangat dicari.</p>
+</header>
+
+<div class="module-content">
+
+  <h2>1. Pengantar Cloud</h2>
+  <div class="compare-grid cols-3">
+    <div class="compare-card" style="--card-color:#22d3ee">
+      <div class="cc-icon">🏗️</div>
+      <div class="cc-title">IaaS</div>
+      <div class="cc-subtitle">Infrastructure</div>
+      <ul class="cc-features"><li><span class="check">✅</span> VM, network, storage</li><li><span class="check">✅</span> Kontrol penuh</li><li><span class="check">✅</span> AWS EC2, Azure VM</li></ul>
+    </div>
+    <div class="compare-card" style="--card-color:#a78bfa">
+      <div class="cc-icon">🛠️</div>
+      <div class="cc-title">PaaS</div>
+      <div class="cc-subtitle">Platform</div>
+      <ul class="cc-features"><li><span class="check">✅</span> Managed platform</li><li><span class="check">✅</span> Fokus ke aplikasi</li><li><span class="check">✅</span> Heroku, App Engine</li></ul>
+    </div>
+    <div class="compare-card" style="--card-color:#10b981">
+      <div class="cc-icon">📦</div>
+      <div class="cc-title">SaaS</div>
+      <div class="cc-subtitle">Software</div>
+      <ul class="cc-features"><li><span class="check">✅</span> Siap pakai</li><li><span class="check">✅</span> Tanpa kelola infra</li><li><span class="check">✅</span> Gmail, Office 365</li></ul>
+    </div>
+  </div>
+
+  <h2>2. Shared Responsibility Model</h2>
+  <p>Konsep terpenting di cloud security: <strong>keamanan adalah tanggung jawab bersama</strong> antara provider dan customer.</p>
+  <div class="arch-diagram">
+    <div class="arch-title">Shared Responsibility Model</div>
+    <div class="arch-row">
+      <div class="arch-box info"><div class="arch-icon">☁️</div><div class="arch-label">Provider Bertanggung Jawab</div><div class="arch-desc">Keamanan cloud (fisik, hypervisor)</div></div>
+      <div class="arch-box highlight"><div class="arch-icon">🔑</div><div class="arch-label">Customer Bertanggung Jawab</div><div class="arch-desc">Keamanan DI cloud (konfigurasi, data)</div></div>
+    </div>
+  </div>
+  <ul>
+    <li><strong>Provider</strong>: keamanan fisik data center, jaringan, hypervisor.</li>
+    <li><strong>Customer</strong>: konfigurasi IAM, data, OS/VM yang dijalankan, firewall rules.</li>
+  </ul>
+  <div class="info-box warning">
+    <div class="info-box-title">⚠️ Sumber Kebocoran #1: Misconfig</div>
+    <p>Sebagian besar kebocoran cloud BUKAN karena peretasan canggih, tapi <strong>salah konfigurasi</strong> — terutama <strong>bucket penyimpanan (S3) yang di-set publik</strong> tanpa sengaja. Memahami konfigurasi aman adalah skill inti cloud security.</p>
+  </div>
+
+  <h2>3. IAM (Identity &amp; Access Management)</h2>
+  <p><strong>IAM</strong> mengontrol siapa bisa mengakses apa di cloud.</p>
+  <ul>
+    <li><strong>User</strong> — identitas individu.</li>
+    <li><strong>Role</strong> — izin untuk service/resource.</li>
+    <li><strong>Policy</strong> — aturan izin (JSON).</li>
+    <li>Prinsip: <strong>least privilege</strong> — beri izin seminimal mungkin.</li>
+    <li>Wajib <strong>MFA</strong> untuk akun sensitif.</li>
+  </ul>
+  <div class="code-block"><div class="code-header"><span class="code-lang">json — contoh policy S3</span><button class="code-copy">📋 Copy</button></div><pre>{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::bucket-rahasia/*"
+    }
+  ]
+}</pre></div>
+
+  <h2>4. Misconfig &amp; Serangan Cloud Umum</h2>
+  <table class="net-table">
+    <tr><th>Masalah</th><th>Deskripsi</th></tr>
+    <tr><td>Bucket publik</td><td>S3/Blob/GCS Storage di-set public tanpa sengaja</td></tr>
+    <tr><td>Credential bocor</td><td>API key / secret di repo publik (GitHub)</td></tr>
+    <tr><td>IAM terlalu longgar</td><td>Berlebihan izin (over-privileged)</td></tr>
+    <tr><td>Privilege escalation cloud</td><td>Menaikkan hak lewat misconfig IAM/role</td></tr>
+    <tr><td>Instance metadata leak</td><td>SSRF untuk baca credential metadata (169.254.169.254)</td></tr>
+  </table>
+
+  <h2>5. Keamanan per Provider</h2>
+  <table class="net-table">
+    <tr><th>Provider</th><th>Komponen Keamanan Kunci</th></tr>
+    <tr><td>AWS</td><td>IAM, S3 bucket policy, Security Groups, CloudTrail (audit), KMS</td></tr>
+    <tr><td>Azure</td><td>Entra ID (d/h Azure AD), NSG, Key Vault, Defender for Cloud</td></tr>
+    <tr><td>GCP</td><td>IAM, IAP, VPC Service Controls, Cloud Audit Logs</td></tr>
+  </table>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — aws cli</span><button class="code-copy">📋 Copy</button></div><pre># Cek status bucket S3 (harus TIDAK public)
+aws s3api get-bucket-acl --bucket nama-bucket
+
+# Daftar user IAM
+aws iam list-users
+
+# Cek kebijakan S3
+aws s3api get-bucket-policy --bucket nama-bucket</pre></div>
+
+  <h2>6. Tooling &amp; Hardening</h2>
+  <ul>
+    <li><strong>CSPM</strong> (Cloud Security Posture Management) — deteksi misconfig (misal AWS Config, ScoutSuite, Prowler).</li>
+    <li><strong>WAF cloud</strong> — AWS WAF, Cloudflare, Azure Front Door.</li>
+    <li><strong>CloudTrail / audit logs</strong> — catat semua aktivitas untuk deteksi.</li>
+    <li><strong>Enkripsi</strong> — data at rest (KMS) &amp; in transit (TLS).</li>
+  </ul>
+
+  <h2>7. Tutorial Praktik</h2>
+  <ol>
+    <li>Buat akun gratis AWS/Azure/GCP, aktifkan MFA.</li>
+    <li>Buat bucket S3, pastikan default-nya private.</li>
+    <li>Buat user IAM dengan policy least privilege.</li>
+    <li>Jalankan <strong>ScoutSuite</strong> / <strong>Prowler</strong> untuk audit misconfig akun kamu sendiri.</li>
+  </ol>
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Path Belajar</div>
+    <p>Mulai: AWS Certified Cloud Practitioner → AWS Certified Security - Specialty. Sertifikasi cloud security termasuk yang paling cepat balik modal di pasar kerja.</p>
+  </div>
+
+  <h2>8. Serangan Cloud Umum &amp; Pertahanannya</h2>
+  <p>Memahami vektor serangan cloud membuatmu paham cara mengamankannya:</p>
+  <table class="spec-table">
+    <tr><th>Serangan</th><th>Cara Kerja</th><th>Pertahanan</th></tr>
+    <tr><td>Credential leakage</td><td class="no">API key bocor di repo publik</td><td class="ok">Secret manager + scan repo + rotasi key</td></tr>
+    <tr><td>Bucket publik</td><td class="no">S3/GCS misconfig jadi public</td><td class="ok">Block public access default + audit</td></tr>
+    <tr><td>Privilege escalation</td><td class="no">Role/IAM terlalu longgar</td><td class="ok">Least privilege + review rutin</td></tr>
+    <tr><td>Metadata SSRF</td><td class="no">Baca kredensial via 169.254.169.254</td><td class="ok">Blokir metadata + IMDSv2</td></tr>
+  </table>
+  <div class="info-box warning">
+    <div class="info-box-title">⚠️ Awan = Aman JIKA Dikonfigurasi Benar</div>
+    <p>Cloud provider menyediakan tool keamanan canggih (IAM, KMS, CloudTrail), tapi <strong>tanggung jawab konfigurasi ada di customer</strong>. Sebagian besar insiden cloud adalah kesalahan konfigurasi, bukan kelemahan provider. Menguasai konfigurasi aman = menguasai cloud security.</p>
+  </div>
+
+  <h2>9. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>AWS Security Docs</strong> — <code class="inline">https://docs.aws.amazon.com/security/</code></li>
+    <li><strong>Microsoft Learn (Azure Security)</strong> — <code class="inline">https://learn.microsoft.com</code></li>
+    <li><strong>Cloud Security Alliance</strong> — <code class="inline">https://cloudsecurityalliance.org</code></li>
+    <li><strong>ScoutSuite / Prowler</strong> — tool audit cloud open source.</li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="23-cloud-security" id="quiz23">
+    <h3>📝 Kuis Modul 23</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Konsep bahwa keamanan cloud ditanggung bersama provider & customer disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> Zero trust</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> Shared Responsibility Model</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> Defense in depth</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> Least privilege</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Penyebab kebocoran cloud PALING umum adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> Serangan APT</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> Salah konfigurasi (misconfig), misal bucket publik</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> Bencana alam</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> Hardware rusak</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Konsep memberi izin seminimal mungkin di IAM disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> Over-privilege</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> Least privilege</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> Root access</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> Admin default</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. Layanan audit/log aktivitas di AWS adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> S3</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> EC2</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> CloudTrail</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> Route 53</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Alamat IP metadata AWS yang menjadi target SSRF untuk mencuri credential adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> 127.0.0.1</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> 169.254.169.254</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> 8.8.8.8</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> 192.168.1.1</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="22-forensics-malware.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Forensics &amp; Malware Analysis</span></a>
+    <a href="24-karier.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Karier &amp; Sertifikasi</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 23. Lanjut ke Modul 24 untuk Karier &amp; Sertifikasi.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz23', ['b', 'b', 'b', 'c', 'b']);
+  initCompleteButton('23-cloud-security');
+</script>
+</body>
+</html>

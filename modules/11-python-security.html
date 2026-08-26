@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 11: Python untuk Security — CyberSec Academy</title>
+  <meta name="description" content="Modul 11: Dasar Python, socket programming, otomasi scanning, build scanner sendiri, dan scripting exploit sederhana." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand">
+    <span class="logo">🛡️</span>
+    <span>CyberSec Academy</span>
+  </a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 11 · 🐍</div>
+  <h1>Python untuk Security</h1>
+  <p class="mh-desc">Dasar Python, socket programming, otomasi scanning, membangun scanner sendiri, dan scripting exploit sederhana. Python adalah bahasa utama tooling &amp; exploit di dunia security.</p>
+</header>
+
+<div class="module-content">
+
+  <h2>1. Kenapa Python untuk Security</h2>
+  <ul>
+    <li>Sintaks ringkas dan cepat ditulis — cocok untuk otomasi &amp; prototyping exploit.</li>
+    <li>Ekosistem library besar: <code class="inline">socket</code>, <code class="inline">requests</code>, <code class="inline">scapy</code>, <code class="inline">subprocess</code>.</li>
+    <li>Banyak tools security ditulis Python (sqlmap, wfuzz, sebagian Metasploit modul).</li>
+    <li>Bahasa scripting standar untuk tugas pentest &amp; forensik.</li>
+  </ul>
+
+  <h2>2. Dasar Python (Cepat)</h2>
+  <div class="code-block"><div class="code-header"><span class="code-lang">python</span><button class="code-copy">📋 Copy</button></div><pre># Variabel & tipe data
+nama = "Budi"         # string
+umur = 25             # int
+tinggi = 1.75         # float
+aktif = True          # bool
+
+# List & dictionary
+daftar = [1, 2, 3, "empat"]
+profil = {"nama": "Budi", "umur": 25}
+print(profil["nama"])
+
+# Loop
+for port in range(80, 86):
+    print(port)
+
+# Fungsi
+def sapa(nama):
+    return f"Halo {nama}"
+
+# Exception handling
+try:
+    hasil = 10 / 0
+except ZeroDivisionError:
+    print("Tidak bisa dibagi nol")</pre></div>
+
+  <h2>3. Socket Programming</h2>
+  <p>Module <code class="inline">socket</code> adalah dasar komunikasi jaringan di Python. Contoh koneksi TCP sederhana:</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">python</span><button class="code-copy">📋 Copy</button></div><pre>import socket
+
+# Buat socket TCP, konek ke host:port
+s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+s.connect(("example.com", 80))
+
+# Kirim HTTP request sederhana
+s.send(b"GET / HTTP/1.0\r\nHost: example.com\r\n\r\n")
+
+# Terima & tampilkan respon
+resp = s.recv(4096)
+print(resp.decode())
+s.close()</pre></div>
+  <div class="info-box tip">
+    <div class="info-box-title">💡 AF_INET vs SOCK_STREAM</div>
+    <p><code class="inline">AF_INET</code> = alamat IPv4, <code class="inline">SOCK_STREAM</code> = TCP (andalan), <code class="inline">SOCK_DGRAM</code> = UDP. Kombinasi ini menentukan jenis koneksi yang kamu buat.</p>
+  </div>
+
+  <h2>4. Otomasi &amp; Modul Berguna</h2>
+  <table class="net-table">
+    <tr><th>Modul</th><th>Fungsi</th><th>Contoh Pakai</th></tr>
+    <tr><td><code class="inline">socket</code></td><td>Jaringan mentah (TCP/UDP)</td><td>Scanner, client/server</td></tr>
+    <tr><td><code class="inline">requests</code></td><td>HTTP/HTTPS mudah</td><td>Automasi web, API</td></tr>
+    <tr><td><code class="inline">subprocess</code></td><td>Jalankan perintah sistem</td><td>Bungkus tools CLI</td></tr>
+    <tr><td><code class="inline">sys</code> / <code class="inline">os</code></td><td>Argumen &amp; sistem</td><td>Argumen CLI, file</td></tr>
+    <tr><td><code class="inline">hashlib</code></td><td>Fungsi hash</td><td>Verifikasi integritas</td></tr>
+    <tr><td><code class="inline">scapy</code></td><td>Paket crafting</td><td>Sniffing, spoofing (lab)</td></tr>
+  </table>
+
+  <h2>5. Build Scanner Sendiri</h2>
+  <div class="code-block"><div class="code-header"><span class="code-lang">python — portscan.py</span><button class="code-copy">📋 Copy</button></div><pre>#!/usr/bin/env python3
+import socket
+import sys
+
+def scan_port(host, port):
+    """Cek apakah satu port terbuka."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.settimeout(0.5)
+    try:
+        s.connect((host, port))
+        return True
+    except (socket.timeout, ConnectionRefusedError, OSError):
+        return False
+    finally:
+        s.close()
+
+def main():
+    host = sys.argv[1] if len(sys.argv) > 1 else "127.0.0.1"
+    start, end = 1, 1024
+    print(f"[*] Scan {host} port {start}-{end}")
+    for port in range(start, end + 1):
+        if scan_port(host, port):
+            print(f"[+] Port {port} TERBUKA")
+
+if __name__ == "__main__":
+    main()</pre></div>
+
+  <h4>Banner grabbing (identifikasi service)</h4>
+  <div class="code-block"><div class="code-header"><span class="code-lang">python</span><button class="code-copy">📋 Copy</button></div><pre>import socket
+
+def grab_banner(host, port):
+    s = socket.socket()
+    s.settimeout(2)
+    try:
+        s.connect((host, port))
+        s.send(b"\r\n")
+        return s.recv(1024).decode(errors="ignore").strip()
+    except:
+        return None
+    finally:
+        s.close()
+
+print(grab_banner("example.com", 80))</pre></div>
+
+  <div class="info-box warning">
+    <div class="info-box-title">⚠️ Etika &amp; Legalitas</div>
+    <p>Script scanner di atas hanya boleh dijalankan terhadap <strong>mesin sendiri</strong> atau target yang diizinkan (misal <code class="inline">scanme.nmap.org</code> yang memang disediakan Nmap untuk latihan). Scanning tanpa izin = ilegal.</p>
+  </div>
+
+  <h2>6. Scripting Exploit Sederhana (Pengantar)</h2>
+  <div class="code-block"><div class="code-header"><span class="code-lang">python — fuzzer sederhana</span><button class="code-copy">📋 Copy</button></div><pre>#!/usr/bin/env python3
+# Fuzzer buffer sederhana — kirim data makin besar untuk cek crash
+# HANYA untuk program milik sendiri / lab.
+import socket
+
+host = "127.0.0.1"
+port = 9999
+data = b"A" * 100
+
+while len(data) < 4000:
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.connect((host, port))
+        s.send(data)
+        s.close()
+        print(f"[*] Kirim {len(data)} byte — masih hidup")
+        data += b"A" * 100
+    except:
+        print(f"[!] Crash pada ±{len(data)} byte")
+        break</pre></div>
+
+  <h2>7. Tutorial Praktik</h2>
+  <ol>
+    <li>Simpan <code class="inline">portscan.py</code> di atas, jalankan: <code class="inline">python3 portscan.py 127.0.0.1</code>.</li>
+    <li>Jalankan scanner ke <code class="inline">scanme.nmap.org</code> (target latihan resmi Nmap) untuk melihat port terbuka.</li>
+    <li>Coba <code class="inline">grab_banner</code> ke <code class="inline">example.com</code> port 80.</li>
+  </ol>
+
+  <h2>8. Contoh Lengkap: Port Scanner Multi-threaded</h2>
+  <p>Gabungkan semua konsep jadi scanner yang lebih cepat &amp; berguna:</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">python — fastscan.py</span><button class="code-copy">📋 Copy</button></div><pre>#!/usr/bin/env python3
+import socket, sys, threading, queue
+
+def scan(host, port, results):
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.settimeout(0.5)
+    try:
+        s.connect((host, port))
+        results.append(port)
+    except:
+        pass
+    finally:
+        s.close()
+
+def main():
+    host = sys.argv[1] if len(sys.argv) &gt; 1 else "127.0.0.1"
+    q = queue.Queue()
+    for p in range(1, 1025):
+        q.put(p)
+    results = []
+
+    def worker():
+        while not q.empty():
+            port = q.get()
+            scan(host, port, results)
+
+    threads = [threading.Thread(target=worker) for _ in range(50)]
+    for t in threads: t.start()
+    for t in threads: t.join()
+
+    print(f"[+] Port terbuka di {host}: {sorted(results)}")
+
+if __name__ == "__main__":
+    main()</pre></div>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Apa yang Bisa Dipelajari dari Script Ini</div>
+    <p><strong>Threading</strong> (50 worker paralel = scan jauh lebih cepat), <strong>queue</strong> (bagi tugas antar thread), <strong>exception handling</strong> (port tertutup memicu error → di-catch), dan <strong>argparse sederhana</strong> (baca argumen CLI). Paham script ini = paham cara kerja Nmap yang sesungguhnya.</p>
+  </div>
+
+  <h2>9. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>Python docs</strong> — <code class="inline">https://docs.python.org</code></li>
+    <li><strong>Buku "Black Hat Python"</strong> — Justin Seitz (No Starch Press).</li>
+    <li><strong>Buku "Violent Python"</strong> — TJ O'Connor.</li>
+    <li><strong>automate the boring stuff</strong> — <code class="inline">https://automatetheboringstuff.com</code></li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="11-python-security" id="quiz11">
+    <h3>📝 Kuis Modul 11</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Modul Python untuk komunikasi jaringan mentah (TCP/UDP) adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> requests</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> socket</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> os</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> json</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. <code class="inline">socket.SOCK_STREAM</code> merepresentasikan protokol…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> UDP</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> ICMP</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> TCP</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> DNS</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Modul untuk melakukan request HTTP/HTTPS dengan mudah adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> socket</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> requests</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> scapy</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> hashlib</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. Blok Python untuk menangani error saat runtime adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> if/else</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> for loop</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> try/except</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> switch/case</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Fungsi <code class="inline">socket.settimeout(0.5)</code> digunakan untuk…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> Membatasi waktu tunggu koneksi (anti-hang)</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> Mengenkripsi koneksi</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> Mengatur ukuran buffer</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> Menambah kecepatan</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="10-windows-ad.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Windows &amp; Active Directory</span></a>
+    <a href="12-web-fundamentals.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Web Fundamentals</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 11. Lanjut ke Modul 12 untuk Web Fundamentals.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz11', ['b', 'c', 'b', 'c', 'a']);
+  initCompleteButton('11-python-security');
+</script>
+</body>
+</html>

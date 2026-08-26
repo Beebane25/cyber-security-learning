@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 10: Windows &amp; Active Directory — CyberSec Academy</title>
+  <meta name="description" content="Modul 10: Registry, event logs, PowerShell, struktur Active Directory, dan vektor serangan AD yang umum." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪟</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand">
+    <span class="logo">🛡️</span>
+    <span>CyberSec Academy</span>
+  </a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 10 · 🪟</div>
+  <h1>Windows &amp; Active Directory</h1>
+  <p class="mh-desc">Pelajari Registry, event logs, PowerShell, struktur Active Directory, dan vektor serangan AD yang umum. Mayoritas lingkungan enterprise di dunia berjalan di Windows + AD, jadi ini skill yang sangat dicari.</p>
+</header>
+
+<div class="module-content">
+
+  <h2>1. Windows dalam Konteks Enterprise</h2>
+  <p>Sekitar <strong>80-90% infrastruktur enterprise</strong> memakai Windows Server + Active Directory untuk manajemen identitas. Karena itu, sebagian besar pentest di dunia nyata menyasar domain AD — dan pemahaman Windows adalah syarat wajib.</p>
+
+  <h2>2. Registry</h2>
+  <p><strong>Registry</strong> adalah database konfigurasi Windows. Banyak konfigurasi keamanan, persistensi malware, dan jejak forensik tersimpan di sini.</p>
+  <table class="net-table">
+    <tr><th>Hive</th><th>Isi</th></tr>
+    <tr><td>HKEY_LOCAL_MACHINE (HKLM)</td><td>Konfigurasi seluruh mesin</td></tr>
+    <tr><td>HKEY_CURRENT_USER (HKCU)</td><td>Konfigurasi user aktif</td></tr>
+    <tr><td>HKEY_USERS (HKU)</td><td>Semua profil user</td></tr>
+    <tr><td>HKEY_CLASSES_ROOT (HKCR)</td><td>Asosiasi file &amp; COM</td></tr>
+  </table>
+  <div class="code-block"><div class="code-header"><span class="code-lang">cmd / powershell</span><button class="code-copy">📋 Copy</button></div><pre># Query registry dari command line
+reg query HKLM\Software
+
+# Lokasi penting terkait AV &amp; persistensi
+reg query HKLM\Software\Microsoft\Windows\CurrentVersion\Run</pre></div>
+
+  <h2>3. Event Logs</h2>
+  <p>Windows mencatat aktivitas di <strong>Event Viewer</strong> (Security, System, Application). Event ID penting untuk deteksi serangan:</p>
+  <table class="spec-table">
+    <tr><th>Event ID</th><th>Arti</th></tr>
+    <tr><td>4624</td><td class="ok">Login berhasil</td></tr>
+    <tr><td>4625</td><td class="no">Login gagal (sering menandakan brute force)</td></tr>
+    <tr><td>4648</td><td>Login dengan kredensial eksplisit (runas)</td></tr>
+    <tr><td>4720</td><td>User baru dibuat</td></tr>
+    <tr><td>4672</td><td>Hak istimewa khusus diberikan</td></tr>
+    <tr><td>1102</td><td>Audit log dibersihkan (tanda upaya menutup jejak)</td></tr>
+  </table>
+  <div class="code-block"><div class="code-header"><span class="code-lang">powershell</span><button class="code-copy">📋 Copy</button></div><pre># Query event log
+Get-WinEvent -LogName Security -MaxEvents 20
+
+# Filter login gagal (4625)
+Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625} -MaxEvents 10
+
+# CLI klasik
+wevtutil qe Security /c:20 /f:text</pre></div>
+
+  <h2>4. PowerShell</h2>
+  <p>PowerShell adalah shell scripting Windows yang jauh lebih kuat dari CMD. Semua admin &amp; banyak alat attack memakainya. Struktur: <em>verb-noun</em> (contoh <code class="inline">Get-Process</code>).</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">powershell</span><button class="code-copy">📋 Copy</button></div><pre># Cmdlet dasar
+Get-Command                 # daftar semua cmdlet
+Get-Help Get-Process        # bantuan
+Get-Process                 # daftar proses
+Get-Service                 # daftar service
+Get-LocalUser               # daftar user lokal
+
+# Pipeline (sama semangatnya dengan Bash)
+Get-Process | Sort-Object CPU -Descending | Select-Object -First 5
+
+# Cek informasi sistem &amp; privilege
+systeminfo
+whoami /priv                # privilege token saat ini</pre></div>
+
+  <h2>5. Active Directory (AD)</h2>
+  <p><strong>Active Directory</strong> adalah layanan direktori Microsoft untuk mengelola identitas &amp; kebijakan di seluruh organisasi.</p>
+  <div class="arch-diagram">
+    <div class="arch-title">Struktur Active Directory</div>
+    <div class="arch-row">
+      <div class="arch-box teal"><div class="arch-icon">🌳</div><div class="arch-label">Forest</div><div class="arch-desc">kumpulan domain</div></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box info"><div class="arch-icon">🏢</div><div class="arch-label">Domain</div><div class="arch-desc">batas keamanan</div></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box purple"><div class="arch-icon">📁</div><div class="arch-label">OU</div><div class="arch-desc">unit organisasi</div></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box highlight"><div class="arch-icon">👤</div><div class="arch-label">User/Computer/Group</div><div class="arch-desc">objek terkecil</div></div>
+    </div>
+  </div>
+  <ul>
+    <li><strong>Domain Controller (DC)</strong> — server pusat yang menyimpan database AD &amp; autentikasi.</li>
+    <li><strong>Group Policy (GPO)</strong> — kebijakan diterapkan massal ke komputer/user.</li>
+    <li>Autentikasi memakai <strong>Kerberos</strong> (ticket) atau <strong>NTLM</strong> (hash challenge-response).</li>
+  </ul>
+
+  <h2>6. Vektor Serangan AD Umum</h2>
+  <table class="net-table">
+    <tr><th>Serangan</th><th>Deskripsi Singkat</th></tr>
+    <tr><td>Pass-the-Hash</td><td>Pakai hash NTLM tanpa perlu password asli</td></tr>
+    <tr><td>Kerberoasting</td><td>Minta ticket service, crack offline untuk kredensial service account</td></tr>
+    <tr><td>LLMNR/NBT-NS Poisoning</td><td>Jawab request name resolution palsu, curi hash</td></tr>
+    <tr><td>DCSync</td><td>Menyamar jadi DC untuk menyalin seluruh hash domain</td></tr>
+    <tr><td>Golden Ticket</td><td>Palsukan TGT Kerberos untuk akses permanen</td></tr>
+  </table>
+  <div class="info-box danger">
+    <div class="info-box-title">🚨 Hanya di Lab</div>
+    <p>Semua teknik di atas hanya boleh dipraktikkan di lab sendiri (misal VM Domain Controller buatan). Menjalankannya terhadap domain milik orang lain tanpa izin tertulis adalah kriminal.</p>
+  </div>
+
+  <h2>7. Tutorial Praktik</h2>
+  <div class="code-block"><div class="code-header"><span class="code-lang">cmd / powershell</span><button class="code-copy">📋 Copy</button></div><pre># Identifikasi user &amp; privilege saat ini
+whoami
+whoami /priv
+
+# Daftar user & group
+net user
+net localgroup administrators
+
+# Cek patch terpasang (penting untuk PrivEsc)
+wmic qfe list brief
+
+# Cek koneksi aktif
+netstat -ano | findstr LISTENING</pre></div>
+
+  <h2>8. Kerberos &amp; NTLM (Mendalam)</h2>
+  <p>Active Directory punya dua protokol autentikasi. Memahami bedanya krusial untuk mengerti serangan AD:</p>
+  <table class="net-table">
+    <tr><th>Aspek</th><th>NTLM</th><th>Kerberos</th></tr>
+    <tr><td>Cara kerja</td><td>Challenge-response (hash)</td><td>Tiket (ticket-granting)</td></tr>
+    <tr><td>Status</td><td class="no">Legacy, rentan (Pass-the-Hash)</td><td class="ok">Standar modern</td></tr>
+    <tr><td>Server kunci</td><td>—</td><td>KDC (Domain Controller)</td></tr>
+  </table>
+  <p><strong>Alur Kerberos (ringkas)</strong>: client minta TGT (Ticket Granting Ticket) → dapat tiket terenkripsi → pakai tiket untuk minta akses service → service memvalidasi tanpa menyimpan password. Konsep intinya: <em>client tidak pernah mengirim password, hanya tiket</em>.</p>
+  <div class="info-box warning">
+    <div class="info-box-title">⚠️ Serangan Terkait Autentikasi</div>
+    <p><strong>Pass-the-Hash</strong> (pakai hash NTLM sebagai ganti password), <strong>Kerberoasting</strong> (minta tiket service lalu crack offline), <strong>Golden Ticket</strong> (palsukan TGT untuk akses permanen). Semua berakar pada pemahaman cara Kerberos/NTLM bekerja.</p>
+  </div>
+
+  <h2>9. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>Microsoft Docs</strong> — AD &amp; PowerShell. <code class="inline">https://learn.microsoft.com</code></li>
+    <li><strong>MITRE ATT&amp;CK</strong> — teknik AD. <code class="inline">https://attack.mitre.org</code></li>
+    <li><strong>HackTricks</strong> — Active Directory methodology. <code class="inline">https://book.hacktricks.xyz</code></li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="10-windows-ad" id="quiz10">
+    <h3>📝 Kuis Modul 10</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Event ID yang menandakan login GAGAL di Windows adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> 4624</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> 4625</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> 4720</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> 200</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Server pusat yang menyimpan database Active Directory dan menangani autentikasi disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> File Server</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> Domain Controller</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> Proxy Server</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> DNS Server</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Perintah untuk melihat privilege token user saat ini adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> whoami /priv</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> ipconfig</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> netstat</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> systeminfo</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. Serangan yang memakai hash NTLM tanpa perlu password asli disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> Pass-the-Hash</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> SQL Injection</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> XSS</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> Phishing</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Protokol autentikasi berbasis "ticket" yang dipakai Active Directory adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> OAuth</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> Kerberos</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> SMTP</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> SNMP</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="09-linux-cli-bash.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Linux CLI &amp; Bash Scripting</span></a>
+    <a href="11-python-security.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Python untuk Security</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 10. Lanjut ke Modul 11 untuk Python.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz10', ['b', 'b', 'a', 'a', 'b']);
+  initCompleteButton('10-windows-ad');
+</script>
+</body>
+</html>

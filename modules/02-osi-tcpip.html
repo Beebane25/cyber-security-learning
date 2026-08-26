@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 2: Model OSI &amp; TCP/IP — CyberSec Academy</title>
+  <meta name="description" content="Modul 2: Model OSI 7 layer dan TCP/IP 4 layer, fungsi tiap layer, enkapsulasi data, dan protokol di setiap lapisan." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand">
+    <span class="logo">🛡️</span>
+    <span>CyberSec Academy</span>
+  </a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 2 · 🌐</div>
+  <h1>Model OSI &amp; TCP/IP</h1>
+  <p class="mh-desc">Pahami 7 layer model OSI dan 4 layer model TCP/IP, fungsi setiap lapisan, proses enkapsulasi data, dan protokol yang bekerja di tiap lapisan. Ini fondasi mutlak untuk semua materi jaringan berikutnya.</p>
+</header>
+
+<div class="module-content">
+
+  <h2>1. Kenapa Butuh Model Referensi?</h2>
+  <p>Bayangkan berbagai vendor membuat perangkat jaringan: Cisco, MikroTik, TP-Link, HP, Intel. Kalau tiap vendor punya cara sendiri-sendiri untuk mengirim data, perangkat dari vendor berbeda tidak akan bisa saling "berbicara". Masalahnya sama dengan orang dari 10 negara yang masing-masing bicara bahasa sendiri tanpa aturan.</p>
+  <p>Solusinya adalah <strong>standar</strong>. Model referensi (reference model) membagi proses komunikasi jaringan menjadi <strong>lapisan-lapisan (layer)</strong>, di mana tiap layer punya tugas spesifik. Selama tiap vendor mengikuti standar di tiap layer, perangkat mereka bisa saling terhubung.</p>
+  <p>Dua model yang paling penting:</p>
+  <ul>
+    <li><strong>Model OSI</strong> (Open Systems Interconnection) — 7 layer, dari ISO. Lebih konseptual, dipakai untuk <em>memahami</em> dan <em>mengajar</em> jaringan.</li>
+    <li><strong>Model TCP/IP</strong> — 4 layer, model yang <em>benar-benar dipakai</em> di internet modern.</li>
+  </ul>
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Analogi Pengiriman Paket</div>
+    <p>Seluruh proses jaringan mirip mengirim paket lewat jasa kirim: kamu menulis isi surat (data) → masukkan amplop (segmen) → tulis alamat (paket) → kirim lewat kurir (frame) → fisik lewat jalan (bit). Tiap tahap = satu layer. Kalau ada yang salah di satu tahap, tahap lain tetap bekerja — itulah kekuatan pembagian layer.</p>
+  </div>
+
+  <h2>2. Model OSI 7 Layer</h2>
+  <p>OSI membagi komunikasi menjadi 7 layer, dari yang paling dekat dengan <strong>pengguna</strong> (atas) sampai paling dekat dengan <strong>kabel fisik</strong> (bawah). Urutannya (atas → bawah):</p>
+
+  <div class="proto-stack">
+    <div class="proto-layer" style="background:#ef4444">7. Application <small>HTTP, FTP, SMTP, DNS</small></div>
+    <div class="proto-layer" style="background:#f97316">6. Presentation <small>TLS/SSL, encoding, kompresi</small></div>
+    <div class="proto-layer" style="background:#fbbf24">5. Session <small>manajemen dialog, port session</small></div>
+    <div class="proto-layer" style="background:#10b981">4. Transport <small>TCP, UDP</small></div>
+    <div class="proto-layer" style="background:#22d3ee">3. Network <small>IP, routing, ICMP</small></div>
+    <div class="proto-layer" style="background:#a78bfa">2. Data Link <small>MAC address, Ethernet, switch</small></div>
+    <div class="proto-layer" style="background:#64748b">1. Physical <small>kabel, sinyal listrik, bit</small></div>
+  </div>
+
+  <p>Detail fungsi tiap layer:</p>
+  <table class="net-table">
+    <tr><th>Layer</th><th>Nama</th><th>Fungsi Utama</th><th>Contoh Protokol/Device</th></tr>
+    <tr><td>7</td><td>Application</td><td>Antarmuka ke aplikasi pengguna (browser, email)</td><td>HTTP, FTP, SMTP, DNS</td></tr>
+    <tr><td>6</td><td>Presentation</td><td>Format data, enkripsi, kompresi, encoding</td><td>TLS/SSL, JPEG, ASCII</td></tr>
+    <tr><td>5</td><td>Session</td><td>Membuka/menutup/mengelola sesi komunikasi</td><td>NetBIOS, RPC</td></tr>
+    <tr><td>4</td><td>Transport</td><td>Pengiriman end-to-end, reliabilitas, port</td><td>TCP, UDP</td></tr>
+    <tr><td>3</td><td>Network</td><td>Alamat logis (IP) &amp; routing antar jaringan</td><td>IP, ICMP, Router</td></tr>
+    <tr><td>2</td><td>Data Link</td><td>Alamat fisik (MAC), frame, deteksi error</td><td>Ethernet, Switch, ARP</td></tr>
+    <tr><td>1</td><td>Physical</td><td>Transmisi bit lewat media fisik (listrik/cahaya)</td><td>Kabel, Hub, repeater</td></tr>
+  </table>
+
+  <div class="info-box warning">
+    <div class="info-box-title">⚠️ Beda Layer 1-2 vs 3-4</div>
+    <p><strong>Layer 1-2</strong> bekerja di jaringan LOKAL (satu segmen, pakai MAC address). <strong>Layer 3-4</strong> bekerja ANTAR jaringan (pakai IP address &amp; port). Ini alasan kenapa switch (layer 2) tidak bisa merutekan ke jaringan lain, sedangkan router (layer 3) bisa.</p>
+  </div>
+
+  <h2>3. Model TCP/IP 4 Layer</h2>
+  <p>Model yang sesungguhnya dipakai internet. OSI 7 layer "diringkas" menjadi 4 layer:</p>
+
+  <div class="proto-stack">
+    <div class="proto-layer" style="background:#ef4444">Application <small>HTTP, DNS, FTP, SMTP (gabungan OSI 5-7)</small></div>
+    <div class="proto-layer" style="background:#10b981">Transport <small>TCP, UDP (sama dengan OSI 4)</small></div>
+    <div class="proto-layer" style="background:#22d3ee">Internet <small>IP, ICMP (sama dengan OSI 3)</small></div>
+    <div class="proto-layer" style="background:#a78bfa">Network Access <small>Ethernet, WiFi (gabungan OSI 1-2)</small></div>
+  </div>
+
+  <table class="net-table">
+    <tr><th>TCP/IP Layer</th><th>Mencakup OSI Layer</th><th>Protokol Kunci</th></tr>
+    <tr><td>Application</td><td>5, 6, 7</td><td>HTTP, HTTPS, DNS, FTP, SMTP, SSH</td></tr>
+    <tr><td>Transport</td><td>4</td><td>TCP, UDP</td></tr>
+    <tr><td>Internet</td><td>3</td><td>IP (IPv4/IPv6), ICMP, ARP</td></tr>
+    <tr><td>Network Access</td><td>1, 2</td><td>Ethernet, Wi-Fi (802.11), PPP</td></tr>
+  </table>
+
+  <h2>4. Perbandingan OSI vs TCP/IP</h2>
+  <table class="spec-table">
+    <tr><th>Aspek</th><th>Model OSI</th><th>Model TCP/IP</th></tr>
+    <tr><td>Jumlah layer</td><td class="ok">7 layer</td><td class="ok">4 layer</td></tr>
+    <tr><td>Sifat</td><td>Konseptual / teoritis</td><td>Praktis (dipakai internet)</td></tr>
+    <tr><td>Dikembangkan</td><td>ISO (organisasi standar)</td><td>DoD / ARPANET</td></tr>
+    <tr><td>Pemisahan fungsi</td><td>Sangat rinci (session &amp; presentation terpisah)</td><td>Lebih ringkas</td></tr>
+    <tr><td>Penggunaan</td><td>Belajar &amp; standarisasi</td><td>Implementasi nyata</td></tr>
+  </table>
+
+  <h2>5. Enkapsulasi &amp; Dekapsulasi</h2>
+  <p>Saat data dikirim, ia "dibungkus" berlapis-lapis oleh tiap layer — proses ini disebut <strong>enkapsulasi</strong>. Tiap layer menambahkan <em>header</em> (dan kadang trailer) miliknya. Saat sampai tujuan, lapisan dibuka satu per satu — disebut <strong>dekapsulasi</strong>.</p>
+
+  <div class="flow-container">
+    <div class="flow-title">Proses Enkapsulasi (dari pengirim)</div>
+    <div class="flow-steps">
+      <div class="flow-step"><div class="flow-step-num">1</div><div class="flow-step-content"><h4>Data</h4><p>Data mentah dari aplikasi (isi email, halaman web).</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">2</div><div class="flow-step-content"><h4>Segment</h4><p>Transport layer menambah header TCP/UDP (berisi port).</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">3</div><div class="flow-step-content"><h4>Packet</h4><p>Network layer menambah header IP (berisi alamat IP sumber &amp; tujuan).</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">4</div><div class="flow-step-content"><h4>Frame</h4><p>Data Link layer menambah header MAC (alamat fisik) + trailer.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">5</div><div class="flow-step-content"><h4>Bits</h4><p>Physical layer mengubah frame jadi sinyal 0/1 di kabel.</p></div></div>
+    </div>
+  </div>
+
+  <div class="info-box info">
+    <div class="info-box-title">🔍 PDU (Protocol Data Unit)</div>
+    <p>Nama "bungkusan" data berubah di tiap layer: <strong>Data</strong> (Application) → <strong>Segment</strong> (Transport) → <strong>Packet</strong> (Network) → <strong>Frame</strong> (Data Link) → <strong>Bits</strong> (Physical). Istilah ini sering muncul di soal ujian sertifikasi (CCNA, Security+).</p>
+  </div>
+
+  <h2>6. Protokol Umum per Layer</h2>
+  <table class="net-table">
+    <tr><th>Layer</th><th>Protokol</th><th>Fungsi Singkat</th></tr>
+    <tr><td rowspan="5">Application</td><td>HTTP/HTTPS</td><td>Akses halaman web</td></tr>
+    <tr><td>DNS</td><td>Terjemahkan nama domain → IP</td></tr>
+    <tr><td>FTP/SFTP</td><td>Transfer file</td></tr>
+    <tr><td>SMTP/POP3/IMAP</td><td>Kirim/terima email</td></tr>
+    <tr><td>SSH/Telnet</td><td>Akses remote (terminal)</td></tr>
+    <tr><td rowspan="2">Transport</td><td>TCP</td><td>Koneksi andal (web, email, download)</td></tr>
+    <tr><td>UDP</td><td>Cepat tanpa jaminan (streaming, game, DNS)</td></tr>
+    <tr><td rowspan="2">Internet</td><td>IP</td><td>Pengalamatan &amp; routing</td></tr>
+    <tr><td>ICMP</td><td>Pesan kontrol/error (dipakai ping)</td></tr>
+    <tr><td rowspan="2">Network Access</td><td>Ethernet</td><td>Standar LAN kabel</td></tr>
+    <tr><td>Wi-Fi (802.11)</td><td>Standar LAN nirkabel</td></tr>
+  </table>
+
+  <h2>7. Tutorial Praktik: Lihat Layer di Dunia Nyata</h2>
+  <p>Kamu bisa "melihat" layer-layer ini bekerja lewat beberapa perintah sederhana.</p>
+
+  <h4>7.1 Melihat Layer 3 (ICMP/IP) dengan ping</h4>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre># ping mengirim ICMP Echo Request di layer 3 (Network)
+ping -c 4 8.8.8.8</pre></div>
+  <div class="output-block">64 bytes from 8.8.8.8: icmp_seq=1 ttl=117 time=23.5 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=117 time=22.9 ms
+--- 8.8.8.8 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss</div>
+
+  <h4>7.2 Melihat jalur antar jaringan (Layer 3 routing) dengan traceroute</h4>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre># Windows: tracert 8.8.8.8
+# Linux/Mac: traceroute 8.8.8.8
+traceroute 8.8.8.8</pre></div>
+  <div class="output-block"> 1  192.168.1.1   1.0 ms   0.8 ms   1.1 ms    ← router lokal
+ 2  10.20.30.1    12 ms    11 ms    10 ms    ← ISP
+ 3  172.16.0.2    15 ms    14 ms    16 ms
+ ...
+ 8  8.8.8.8       21 ms    22 ms    20 ms    ← tujuan</div>
+
+  <h4>7.3 Melihat konfigurasi IP lokal (Layer 3)</h4>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre># Windows
+ipconfig /all
+
+# Linux/Mac
+ifconfig          # atau: ip addr show</pre></div>
+
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Kaitkan dengan Keamanan</div>
+    <p>Di modul 7 kamu akan melihat semua layer ini hidup dalam satu capture Wireshark — sebuah paket tunggal bisa dibedah per layer (Ethernet → IP → TCP → HTTP). Itulah kenapa memahami OSI/TCP-IP dulu itu penting sebelum bisa menganalisis traffic secara mendalam.</p>
+  </div>
+
+  <h2>8. Perjalanan Data End-to-End (Contoh Konkret)</h2>
+  <p>Sekarang kita satukan semuanya: apa yang sebenarnya terjadi saat kamu membuka <code class="inline">google.com</code>? Ikuti perjalanan data melewati setiap layer:</p>
+
+  <div class="flow-container">
+    <div class="flow-title">Perjalanan Request HTTP (dari browser ke server)</div>
+    <div class="flow-steps">
+      <div class="flow-step"><div class="flow-step-num">7</div><div class="flow-step-content"><h4>Application</h4><p>Browser membuat pesan: <code class="inline">GET / HTTP/1.1</code> + header Host.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">6</div><div class="flow-step-content"><h4>Presentation</h4><p>Data di-encoding; jika HTTPS, dienkripsi TLS di sini.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">4</div><div class="flow-step-content"><h4>Transport (TCP)</h4><p>Dibungkus header TCP: port sumber 50512 → port tujuan 443.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">3</div><div class="flow-step-content"><h4>Network (IP)</h4><p>Dibungkus header IP: IP sumber 192.168.1.10 → IP tujuan google.com.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">2</div><div class="flow-step-content"><h4>Data Link</h4><p>Dibungkus frame Ethernet: MAC sumber → MAC gateway.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">1</div><div class="flow-step-content"><h4>Physical</h4><p>Frame diubah jadi sinyal listrik/cahaya di kabel.</p></div></div>
+    </div>
+  </div>
+
+  <p>Saat sampai server, proses <strong>dibalik</strong> (dekapsulasi): Physical → Data Link → Network → Transport → Application, sampai server membaca <code class="inline">GET /</code> dan membalas dengan halaman. Sekali kamu bisa menelusuri alur ini, kamu benar-benar memahami cara internet bekerja.</p>
+
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Detail Header di Tiap Layer (Contoh Nyata)</div>
+    <p>Beginilah kira-kira isi tiap "bungkus":</p>
+  </div>
+  <div class="code-block"><div class="code-header"><span class="code-lang">layers</span><button class="code-copy">📋 Copy</button></div><pre>Frame Ethernet : MAC_sumber=AA:BB:CC:DD:EE:FF  MAC_tujuan=00:11:22:33:44:55
+Packet IP      : IP_sumber=192.168.1.10        IP_tujuan=142.250.70.14
+Segment TCP    : port_sumber=50512              port_tujuan=443  flag=SYN
+Data HTTP      : GET / HTTP/1.1\r\nHost: google.com</pre></div>
+
+  <h2>9. Melihat Layer dengan Tools (Pemetaan Praktis)</h2>
+  <p>Setiap layer bisa "diamati" dengan tools tertentu. Ini peta yang akan kamu pakai terus sepanjang kariermu:</p>
+  <table class="spec-table">
+    <tr><th>Layer OSI</th><th>Apa yang Dilihat</th><th>Tools</th></tr>
+    <tr><td>7 (Application)</td><td>Request/response HTTP, DNS</td><td class="ok">Wireshark (Follow Stream), curl -v, DevTools</td></tr>
+    <tr><td>4 (Transport)</td><td>Port, koneksi, handshake</td><td class="ok">netstat/ss, Wireshark</td></tr>
+    <tr><td>3 (Network)</td><td>IP, routing, jalur</td><td class="ok">ping, traceroute, ip route</td></tr>
+    <tr><td>2 (Data Link)</td><td>MAC address, ARP</td><td class="ok">arp -a, Wireshark</td></tr>
+    <tr><td>1 (Physical)</td><td>Sinyal, kabel</td><td class="ok">Cable tester, LED indikator</td></tr>
+  </table>
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Skill Kunci: Isolasi Masalah per Layer</div>
+    <p>Profesional debugging jaringan selalu bekerja <strong>layer by layer</strong>: kabel nyambung? (L1) → MAC ketemu? (L2) → IP benar? (L3) → port terbuka? (L4) → aplikasi jalan? (L7). Cara berpikir berlapis ini jauh lebih cepat daripada menebak-nebak.</p>
+  </div>
+
+  <h2>10. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>RFC 1122</strong> — "Requirements for Internet Hosts" (definisi layer TCP/IP). <code class="inline">https://www.rfc-editor.org/rfc/rfc1122</code></li>
+    <li><strong>RFC 791</strong> — Internet Protocol (IPv4, layer Internet). <code class="inline">https://www.rfc-editor.org/rfc/rfc791</code></li>
+    <li><strong>ISO/IEC 7498-1</strong> — standar resmi model OSI.</li>
+    <li><strong>Dokumentasi Cisco</strong> — CCNA materi OSI model. <code class="inline">https://www.cisco.com</code></li>
+    <li><strong>Wikipedia</strong> — "OSI model" dan "Internet protocol suite" untuk konteks sejarah.</li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="02-osi-tcpip" id="quiz02">
+    <h3>📝 Kuis Modul 2</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Berapa jumlah layer pada model OSI?</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> 4</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> 5</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> 7</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> 8</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Protokol TCP dan UDP bekerja di layer OSI yang mana?</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> Network (3)</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> Transport (4)</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> Session (5)</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> Data Link (2)</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Alamat MAC (alamat fisik) bekerja di layer OSI yang mana?</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> Physical (1)</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> Data Link (2)</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> Network (3)</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> Transport (4)</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. Urutan yang BENAR pada proses enkapsulasi (dari pengirim) adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> Frame → Packet → Segment → Data</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> Data → Segment → Packet → Frame → Bits</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> Bits → Frame → Packet → Segment</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> Packet → Data → Frame → Segment</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Model TCP/IP menggabungkan OSI layer 5-7 menjadi satu layer bernama…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> Transport</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> Internet</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> Application</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> Network Access</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="01-pengenalan.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Pengenalan &amp; Roadmap</span></a>
+    <a href="03-ip-subnetting.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">IP Addressing &amp; Subnetting</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 2. Lanjut ke Modul 3 untuk memahami IP address &amp; subnetting.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz02', ['c', 'b', 'b', 'b', 'c']);
+  initCompleteButton('02-osi-tcpip');
+</script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 1: Pengenalan &amp; Roadmap Cyber Security — CyberSec Academy</title>
+  <meta name="description" content="Modul 1: Pengenalan Cyber Security, mindset, domain keamanan, jalur karier, roadmap belajar, dan etika." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand">
+    <span class="logo">🛡️</span>
+    <span>CyberSec Academy</span>
+  </a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 1 · 🔐</div>
+  <h1>Pengenalan &amp; Roadmap Cyber Security</h1>
+  <p class="mh-desc">Pahami apa itu cyber security, kenapa penting, bidang-bidang di dalamnya, jalur karier, dan roadmap lengkap yang akan kamu tempuh. Ini fondasi mental sebelum masuk ke teknis.</p>
+</header>
+
+<div class="module-content">
+
+  <h2>1. Apa Itu Cyber Security?</h2>
+  <p><strong>Cyber security</strong> (keamanan siber) adalah praktik melindungi sistem, jaringan, program, dan data dari serangan digital. Tujuannya bukan cuma "mencegah hacker masuk", tapi memastikan tiga hal utama yang dikenal sebagai <strong>Triad CIA</strong>:</p>
+
+  <div class="compare-grid cols-3">
+    <div class="compare-card" style="--card-color:#10b981">
+      <div class="cc-icon">🔒</div>
+      <div class="cc-title">Confidentiality</div>
+      <div class="cc-subtitle">Kerahasiaan</div>
+      <ul class="cc-features">
+        <li><span class="check">✅</span> Data hanya diakses pihak berwenang</li>
+        <li><span class="check">✅</span> Enkripsi, kontrol akses</li>
+      </ul>
+    </div>
+    <div class="compare-card" style="--card-color:#fbbf24">
+      <div class="cc-icon">✅</div>
+      <div class="cc-title">Integrity</div>
+      <div class="cc-subtitle">Keutuhan</div>
+      <ul class="cc-features">
+        <li><span class="check">✅</span> Data tidak diubah tanpa izin</li>
+        <li><span class="check">✅</span> Hashing, digital signature</li>
+      </ul>
+    </div>
+    <div class="compare-card" style="--card-color:#22d3ee">
+      <div class="cc-icon">⚡</div>
+      <div class="cc-title">Availability</div>
+      <div class="cc-subtitle">Ketersediaan</div>
+      <ul class="cc-features">
+        <li><span class="check">✅</span> Sistem selalu bisa diakses</li>
+        <li><span class="check">✅</span> Redundansi, backup, anti-DDoS</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Analogi Sederhana</div>
+    <p>Bayangkan sebuah brankas bank. <strong>Confidentiality</strong> = hanya orang yang punya kunci yang bisa buka. <strong>Integrity</strong> = isinya tidak bisa diganti orang lain tanpa ketahuan. <strong>Availability</strong> = brankas bisa dibuka kapan saja saat dibutuhkan. Cyber security mengamankan ketiganya sekaligus.</p>
+  </div>
+
+  <h2>2. Mengapa Cyber Security Penting?</h2>
+  <p>Dunia sekarang berjalan di atas data. Serangan siber bukan lagi isu "orang jahat di film" — tapi kenyataan bisnis dan negara. Beberapa alasan bidang ini sangat penting:</p>
+
+  <ul>
+    <li><strong>Kerugian finansial besar</strong> — satu kebocoran data bisa merugikan miliaran rupiah dan merusak reputasi perusahaan.</li>
+    <li><strong>Serangan makin canggih</strong> — dari ransomware yang mengunci seluruh sistem hingga supply chain attack.</li>
+    <li><strong>Segalanya terhubung</strong> — IoT, cloud, mobile banking, e-commerce. Semakin banyak yang terhubung = semakin banyak celah.</li>
+    <li><strong>Kekurangan tenaga ahli</strong> — permintaan security engineer jauh melebihi jumlah yang tersedia, sehingga gajinya tinggi.</li>
+  </ul>
+
+  <div class="info-box danger">
+    <div class="info-box-title">⚠️ Fakta Penting</div>
+    <p>Hampir <strong>90% serangan</strong> berhasil karena kesalahan manusia atau konfigurasi (bukan karena hacker super jenius). Artinya, orang yang paham dasar keamanan sudah bisa mencegah sebagian besar serangan. Inilah kenapa belajar dasar-dasarnya sangat berharga.</p>
+  </div>
+
+  <h2>3. Mindset: Hacker vs Defender</h2>
+  <p>Kata "hacker" di dunia security bukan berarti penjahat. Ada pembagian penting yang harus kamu pahami sejak awal:</p>
+
+  <table class="net-table">
+    <tr><th>Jenis</th><th>Istilah</th><th>Deskripsi</th></tr>
+    <tr><td>⚫</td><td><span class="hl">Black Hat</span></td><td>Menyerang tanpa izin, motif jahat (kriminal). Ini yang kamu JANGAN contoh.</td></tr>
+    <tr><td>⚪</td><td><span class="hl">White Hat</span></td><td>Ethical hacker — menyerang dengan izin untuk menemukan &amp; memperbaiki celah. Ini tujuanmu.</td></tr>
+    <tr><td>🟡</td><td><span class="hl">Grey Hat</span></td><td>Di antara keduanya — terkadang tanpa izin tapi tanpa motif jahat (tetap berisiko hukum).</td></tr>
+  </table>
+
+  <p>Seorang <strong>ethical hacker (white hat)</strong> berpikir seperti penyerang tapi bertindak seperti pembela. Ia memahami cara menembus sistem — justru agar bisa memperkuatnya. Pola pikir ini disebut <strong>"security mindset"</strong>: selalu bertanya "apa yang bisa disalahgunakan di sini?"</p>
+
+  <div class="info-box info">
+    <div class="info-box-title">🧠 Security Mindset</div>
+    <p>Jangan pernah berhenti di "fitur ini berfungsi". Selalu tanya: <em>bagaimana jika input-nya bukan angka? Bagaimana jika user mengirim 10.000 karakter? Bagaimana jika seseorang menghapus cookie ini?</em> Keahlian inti security adalah <strong>berpikir seperti penyerang</strong>.</p>
+  </div>
+
+  <h2>4. Domain / Bidang dalam Cyber Security</h2>
+  <p>Cyber security itu luas. Di bawah ini pembagian utamanya. Kamu akan menyentuh semuanya di platform ini, lalu memilih spesialisasi.</p>
+
+  <div class="arch-diagram">
+    <div class="arch-title">Peta Domain Cyber Security</div>
+    <div class="arch-row">
+      <div class="arch-box danger"><div class="arch-icon">⚔️</div><div class="arch-label">Red Team</div><div class="arch-desc">Menyerang (pentest)</div></div>
+      <div class="arch-box teal"><div class="arch-icon">🛡️</div><div class="arch-label">Blue Team</div><div class="arch-desc">Bertahan &amp; deteksi</div></div>
+      <div class="arch-box purple"><div class="arch-icon">🟣</div><div class="arch-label">Purple Team</div><div class="arch-desc">Kolaborasi keduanya</div></div>
+    </div>
+    <div class="arch-row">
+      <div class="arch-box info"><div class="arch-icon">🔍</div><div class="arch-label">DFIR</div><div class="arch-desc">Forensik &amp; respon insiden</div></div>
+      <div class="arch-box warn"><div class="arch-icon">🧬</div><div class="arch-label">Malware Analysis</div><div class="arch-desc">Bedah malware</div></div>
+      <div class="arch-box highlight"><div class="arch-icon">☁️</div><div class="arch-label">Cloud Security</div><div class="arch-desc">Amankan cloud</div></div>
+    </div>
+  </div>
+
+  <ul>
+    <li><strong>Penetration Testing / Red Team</strong> — mensimulasikan serangan nyata untuk menemukan celah.</li>
+    <li><strong>Blue Team / SOC Analyst</strong> — memantau, mendeteksi, dan merespons serangan.</li>
+    <li><strong>DFIR (Digital Forensics &amp; Incident Response)</strong> — menyelidiki insiden setelah terjadi.</li>
+    <li><strong>Malware Analysis</strong> — membedah malware untuk memahami perilakunya.</li>
+    <li><strong>Application Security (AppSec)</strong> — mengamankan aplikasi dari level kode.</li>
+    <li><strong>Cloud Security</strong> — mengamankan infrastruktur cloud (AWS/Azure/GCP).</li>
+    <li><strong>GRC (Governance, Risk, Compliance)</strong> — kebijakan, audit, dan kepatuhan.</li>
+  </ul>
+
+  <h2>5. Jalur Karier &amp; Gaji</h2>
+  <table class="net-table">
+    <tr><th>Peran</th><th>Fokus</th><th>Sertifikasi Kunci</th><th>Level</th></tr>
+    <tr><td>Security Analyst / SOC</td><td>Monitoring &amp; deteksi</td><td>Security+, CySA+</td><td>Entry</td></tr>
+    <tr><td>Penetration Tester</td><td>Mencari celah</td><td>eJPT, OSCP</td><td>Intermediate</td></tr>
+    <tr><td>Security Engineer</td><td>Bangun infrastruktur aman</td><td>CCNA, cloud certs</td><td>Intermediate</td></tr>
+    <tr><td>Malware Analyst</td><td>Bedah malware</td><td>GRE (GIAC)</td><td>Advanced</td></tr>
+    <tr><td>Cloud Security Eng.</td><td>Amankan cloud</td><td>AWS/Azure Security</td><td>Intermediate</td></tr>
+    <tr><td>CISO / Security Manager</td><td>Strategi &amp; kebijakan</td><td>CISSP</td><td>Senior</td></tr>
+  </table>
+
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Realita Karier</div>
+    <p>Kebanyakan orang TIDAK langsung masuk sebagai pentester. Jalur umum: IT/Networking support → SOC Analyst atau Jr. Pentester → Spesialisasi. Fondasi networking di platform ini adalah bekal utama untuk posisi entry-level.</p>
+  </div>
+
+  <h2>6. Roadmap Belajar Kamu (5 Tahap)</h2>
+  <p>Ini ringkasan perjalananmu di platform ini. Setiap tahap = kumpulan modul yang saling membangun.</p>
+
+  <div class="flow-container">
+    <div class="flow-title">Alur Belajar CyberSec Academy</div>
+    <div class="flow-steps">
+      <div class="flow-step"><div class="flow-step-num">1</div><div class="flow-step-content"><h4>Fondasi Networking (Modul 2–7)</h4><p>OSI, IP/Subnetting, TCP/UDP, DNS, routing, Wireshark.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">2</div><div class="flow-step-content"><h4>Sistem &amp; Scripting (Modul 8–11)</h4><p>Linux, Bash, Windows/AD, Python.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">3</div><div class="flow-step-content"><h4>Web &amp; Keamanan Dasar (Modul 12–15)</h4><p>Web, InfoSec, Kriptografi, OWASP.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">4</div><div class="flow-step-content"><h4>Offensive Security (Modul 16–20)</h4><p>Nmap, Metasploit, PrivEsc, Password.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">5</div><div class="flow-step-content"><h4>Advanced &amp; Karier (Modul 21–24)</h4><p>Binary, Forensik, Cloud, Sertifikasi.</p></div></div>
+    </div>
+  </div>
+
+  <h2>7. Etika &amp; Legalitas (WAJIB BACA)</h2>
+  <p>Ini bagian terpenting sebelum belajar hacking. Di Indonesia, menyerang sistem tanpa izin adalah <strong>tindak pidana</strong>.</p>
+
+  <div class="info-box danger">
+    <div class="info-box-title">🚨 Hukum di Indonesia</div>
+    <p><strong>UU ITE (UU No. 1 Tahun 2024)</strong> Pasal 46–47 mengatur akses ilegal ke sistem. Sanksinya bisa <strong>penjara hingga 8 tahun dan/atau denda miliaran rupiah</strong>. "Iseng" atau "cuma belajar" BUKAN alasan yang sah di mata hukum.</p>
+  </div>
+
+  <div class="info-box warning">
+    <div class="info-box-title">⚖️ Aturan Emas</div>
+    <p>Kamu BOLEH berlatih HANYA pada: (1) sistem milik sendiri, (2) lab virtual yang disediakan untuk latihan (TryHackMe, HackTheBox, VulnHub), atau (3) sistem yang memberi izin tertulis (kontrak pentest / bug bounty resmi). <strong>Di luar itu = ilegal.</strong></p>
+  </div>
+
+  <h2>8. Tools yang Akan Kamu Kuasai</h2>
+  <table class="spec-table">
+    <tr><th>Tool</th><th>Fungsi</th><th>Dipelajari di</th></tr>
+    <tr><td>Wireshark</td><td class="ok">Analisis paket jaringan</td><td>Modul 7</td></tr>
+    <tr><td>Nmap</td><td class="ok">Scanning &amp; reconnaissance</td><td>Modul 17</td></tr>
+    <tr><td>Burp Suite</td><td class="ok">Pengujian web security</td><td>Modul 15</td></tr>
+    <tr><td>Metasploit</td><td class="ok">Exploitation framework</td><td>Modul 18</td></tr>
+    <tr><td>John / Hashcat</td><td class="ok">Password cracking</td><td>Modul 20</td></tr>
+    <tr><td>Ghidra</td><td class="ok">Reverse engineering</td><td>Modul 21</td></tr>
+    <tr><td>Linux + Bash</td><td class="ok">Sistem operasi utama</td><td>Modul 8–9</td></tr>
+    <tr><td>Python</td><td class="ok">Otomasi &amp; scripting</td><td>Modul 11</td></tr>
+  </table>
+
+  <h2>9. Cara Menggunakan Platform Ini</h2>
+  <ol>
+    <li><strong>Kerjakan berurutan</strong> dari Modul 1 → 24. Jangan lompat, karena tiap modul membangun modul berikutnya.</li>
+    <li><strong>Baca materi</strong>, salin &amp; jalankan setiap kode/perintah yang ada (praktik langsung lebih melekat).</li>
+    <li><strong>Kerjakan kuis</strong> di akhir modul. Lulus (60%+) menandai modul selesai.</li>
+    <li><strong>Gunakan Cheatsheets</strong> untuk mengingat perintah penting saat praktik.</li>
+    <li><strong>Catat &amp; praktik ulang</strong> — keamanan adalah keterampilan, bukan hafalan.</li>
+  </ol>
+
+  <div class="info-box tip">
+    <div class="info-box-title">📌 Tips Belajar Efektif</div>
+    <p>Jangan hanya membaca. <strong>1 jam praktik &gt; 4 jam membaca.</strong> Untuk tiap perintah yang kamu lihat, ketik dan jalankan sendiri. Rasa ingin tahu ("apa yang terjadi kalau aku ubah ini?") adalah guru terbaik di bidang ini.</p>
+  </div>
+
+  <h2>10. Sejarah &amp; Evolusi Cyber Security</h2>
+  <p>Cyber security tidak muncul tiba-tiba — ia berevolusi mengikuti perkembangan teknologi. Memahami sejarahnya membantumu melihat <em>mengapa</em> praktik keamanan hari ini berbentuk demikian.</p>
+  <table class="net-table">
+    <tr><th>Dekade</th><th>Peristiwa Kunci</th><th>Pelajaran</th></tr>
+    <tr><td>1970-an</td><td>Creeper (program self-replicating pertama), lahirnya ARPANET</td><td>Awal mula konsep malware</td></tr>
+    <tr><td>1980-an</td><td>Morris Worm (1988) melumpuhkan internet; antivirus pertama muncul</td><td>Kesalahan kecil bisa berdampak global</td></tr>
+    <tr><td>1990-an</td><td>Internet komersial booming; firewall &amp; malware komersial pertama</td><td>Keamanan jadi kebutuhan bisnis</td></tr>
+    <tr><td>2000-an</td><td>SQL Slammer, Conficker; kejahatan siber jadi industri</td><td>Motif berubah dari iseng ke uang</td></tr>
+    <tr><td>2010-an</td><td>Stuxnet, WannaCry, era ransomware &amp; serangan negara</td><td>Serangan bisa berdampak fisik &amp; geopolitik</td></tr>
+    <tr><td>2020-an</td><td>SolarWinds (supply chain), serangan berbasis AI, cloud security</td><td>Rantai pasok jadi titik lemah baru</td></tr>
+  </table>
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Pola yang Berulang</div>
+    <p>Perhatikan: setiap dekade, <strong>teknologi baru → permukaan serang baru → mekanisme pertahanan baru</strong>. Cloud, IoT, dan AI adalah "frontier" berikutnya. Orang yang memahami pola ini selalu selangkah lebih siap.</p>
+  </div>
+
+  <h2>11. Aktor Ancaman (Threat Actors)</h2>
+  <p>"Hacker" bukan satu kelompok. Ada berbagai aktor dengan motif, kemampuan, dan target yang berbeda. Mengenal mereka membantumu memahami <em>dari mana serangan datang</em> dan <em>seberapa serius</em>.</p>
+  <table class="spec-table">
+    <tr><th>Aktor</th><th>Motif Utama</th><th>Tingkat Skill</th><th>Contoh</th></tr>
+    <tr><td>Script Kiddie</td><td>Iseng / pamer</td><td class="no">Rendah (pakai tools jadi)</td><td>Deface website sekolah</td></tr>
+    <tr><td>Hacktivist</td><td>Ideologi / politik</td><td>Menengah</td><td>Anonymous, LulzSec</td></tr>
+    <tr><td>Cybercriminal</td><td>Uang</td><td>Menengah–Tinggi</td><td>Ransomware gang (LockBit)</td></tr>
+    <tr><td>Nation-State / APT</td><td>Geopolitik / spionase</td><td class="ok">Sangat tinggi</td><td>APT28, Lazarus, Stuxnet</td></tr>
+    <tr><td>Insider Threat</td><td>Dendam / kelalaian</td><td>Bervariasi</td><td>Karyawan bocorkan data</td></tr>
+  </table>
+  <div class="info-box warning">
+    <div class="info-box-title">⚠️ Ancaman Terbesar = Sering yang Paling Sederhana</div>
+    <p>Nation-state memang menakutkan, tapi <strong>insider threat dan kelalaian manusia</strong> justru penyebab sebagian besar insiden nyata. Defense yang baik fokus pada fondasi (patch, least privilege, awareness), bukan hanya memburu "hacker jahat".</p>
+  </div>
+
+  <h2>12. Studi Kasus: Serangan Nyata yang Mengubah Dunia</h2>
+  <p>Belajar dari insiden nyata adalah cara tercepat memahami dampak &amp; vektor serangan.</p>
+  <table class="net-table">
+    <tr><th>Insiden</th><th>Tahun</th><th>Vektor / Penyebab</th><th>Dampak</th></tr>
+    <tr><td>Stuxnet</td><td>2010</td><td>Worm menargetkan sistem industri (SCADA)</td><td>Merusak sentrifugal nuklir Iran — serangan cyber-fisik pertama</td></tr>
+    <tr><td>Target (retail)</td><td>2013</td><td>Kredensial vendor HVAC diretas → akses POS</td><td>40 juta kartu kredit bocor</td></tr>
+    <tr><td>WannaCry</td><td>2017</td><td>EternalBlue (SMB) + ransomware worm</td><td>200.000+ komputer, 150 negara, RS lumpuh</td></tr>
+    <tr><td>Equifax</td><td>2017</td><td>Apache Struts tak di-patch</td><td>147 juta data pribadi bocor</td></tr>
+    <tr><td>SolarWinds</td><td>2020</td><td>Supply chain (update software beracun)</td><td>18.000 organisasi, termasuk pemerintah AS</td></tr>
+  </table>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Pelajaran dari Semua Kasus</div>
+    <p>Perhatikan polanya: <strong>Stuxnet</strong> = sistem industri, <strong>Target</strong> = rantai vendor, <strong>WannaCry &amp; Equifax</strong> = patch yang terlewat, <strong>SolarWinds</strong> = rantai pasok. Hampir semua masuk lewat <em>kelalaian dasar</em> (patch, kredensial, segmentasi) — bukan sihir tingkat tinggi. Itulah kenapa fondasi yang kamu pelajari di platform ini sangat berharga.</p>
+  </div>
+
+  <h2>13. Referensi &amp; Sumber Belajar Lanjutan</h2>
+  <ul>
+    <li><strong>TryHackMe</strong> (tryhackme.com) — platform lab interaktif terbaik untuk pemula, mulai dari path "Pre Security".</li>
+    <li><strong>HackTheBox</strong> (hackthebox.com) — mesin latihan untuk level menengah ke atas.</li>
+    <li><strong>PortSwigger Web Security Academy</strong> (portswigger.net/web-security) — materi web security gratis kualitas top.</li>
+    <li><strong>OWASP</strong> (owasp.org) — organisasi standar keamanan web, sumber OWASP Top 10.</li>
+    <li><strong>NIST Cybersecurity Framework</strong> (nist.gov/cyberframework) — kerangka kerja keamanan yang dipakai industri.</li>
+    <li><strong>YouTube</strong>: NetworkChuck, David Bombal, LiveOverflow, John Hammond, IppSec, NahamSec.</li>
+    <li><strong>Buku</strong>: "The Web Application Hacker's Handbook", "Hacking: The Art of Exploitation" (Jon Erickson).</li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="01-pengenalan" id="quiz01">
+    <h3>📝 Kuis Modul 1</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Tiga pilar utama keamanan informasi dalam "Triad CIA" adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> Confidentiality, Integrity, Availability</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> Coding, Identity, Access</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> Confidentiality, Isolation, Authentication</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> Control, Integrity, Authorization</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Hacker yang menyerang sistem DENGAN izin untuk memperbaiki celah disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> Black Hat</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> Grey Hat</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> White Hat (Ethical Hacker)</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> Script Kiddie</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Tim yang bertugas MEMANTAU dan MEMPERTAHANKAN sistem dari serangan adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> Red Team</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> Blue Team</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> Purple Team</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> Grey Team</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. Berdasarkan aturan etika, kamu BOLEH berlatih hacking pada…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> Website pemerintah untuk menguji keamanan</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> Akun media sosial teman (dengan izin lisan)</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> Lab virtual yang memang disediakan (TryHackMe, HackTheBox)</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> Semua benar</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Fondasi paling penting yang harus dikuasai SEBELUM belajar hacking adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> Networking (cara jaringan bekerja)</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> Desain grafis</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> Machine learning</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> Editing video</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="../index.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Beranda</span></a>
+    <a href="02-osi-tcpip.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Model OSI &amp; TCP/IP</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 1. Lanjut ke Modul 2 untuk mulai belajar networking.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz01', ['a', 'c', 'b', 'c', 'a']);
+  initCompleteButton('01-pengenalan');
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Praktik &amp; Laboratorium — CyberSec Academy</title>
+  <meta name="description" content="Pusat lab praktik cyber security: 10 kategori, 50+ lab hands-on dari tingkat pemula hingga profesional." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand">
+    <span class="logo">🛡️</span>
+    <span>CyberSec Academy</span>
+  </a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="index.html" class="active">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-badge">🧪 LAB PRAKTIK · 11 KATEGORI · 60+ LATIHAN</div>
+  <h1>Praktik &amp; <span class="grad">Laboratorium</span></h1>
+  <p class="sub">Pilih kategori yang ingin kamu kuasai. Setiap kategori berisi lab yang tersusun <strong>dari tingkat Pemula hingga Profesional</strong> — lengkap dengan tujuan, kebutuhan, langkah praktik, dan hasil yang diharapkan.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="num">11</div><div class="lbl">Kategori</div></div>
+    <div class="hero-stat teal"><div class="num">60+</div><div class="lbl">Lab Praktik</div></div>
+    <div class="hero-stat"><div class="num">4</div><div class="lbl">Level (Pemula→Pro)</div></div>
+    <div class="hero-stat teal"><div class="num">100%</div><div class="lbl">Gratis</div></div>
+  </div>
+</header>
+
+<section class="section container">
+  <div class="info-box danger">
+    <div class="info-box-title">🚨 Aturan Keamanan WAJIB</div>
+    <p>Semua lab hanya boleh dijalankan pada: (1) mesin/lab milik sendiri, (2) VM yang sengaja dibuat rentan (DVWA, Metasploitable), atau (3) target latihan resmi (scanme.nmap.org, TryHackMe, HackTheBox, picoCTF). Menyerang sistem orang lain tanpa izin = tindak pidana.</p>
+  </div>
+  <div class="info-box tip">
+    <div class="info-box-title">🧰 Prasyarat Umum</div>
+    <p>Sebelum mulai, selesaikan Modul 1–7 (networking) &amp; Modul 8–9 (Linux). Instal <strong>VirtualBox</strong> (virtualbox.org) dan siapkan disk ±30 GB. Mulai dari kategori <strong>Setup &amp; Lab Environment</strong> bila belum punya lingkungan.</p>
+  </div>
+</section>
+
+<section class="section container">
+  <div class="section-header">
+    <h2>📂 Pilih Kategori Praktik</h2>
+    <p>Setiap kategori = satu halaman lab tersusun dari level rendah ke profesional. Kerjakan dari lab pertama.</p>
+    <div class="rule"></div>
+  </div>
+
+  <div class="path-grid">
+
+    <a class="path-card" href="praktik-setup.html">
+      <div class="path-icon">🔧</div>
+      <span class="path-level level-pemula">Pemula → Lanjut</span>
+      <h3>1. Setup &amp; Lab Environment</h3>
+      <p>VirtualBox, Kali Linux, WSL, Docker, dan membangun homelab security sendiri.</p>
+      <div class="path-meta"><span>4 Lab</span><span>Fondasi</span></div>
+    </a>
+
+    <a class="path-card" href="praktik-tools.html">
+      <div class="path-icon">🧰</div>
+      <span class="path-level level-pemula">Pemula → Lanjut</span>
+      <h3>2. Tools &amp; Cara Penggunaannya</h3>
+      <p>Nmap, Wireshark, Netcat, Burp Suite, sqlmap, John/Hashcat, Hydra, Metasploit, Ghidra.</p>
+      <div class="path-meta"><span>10 Lab</span><span>Paling penting</span></div>
+    </a>
+
+    <a class="path-card" href="praktik-sqli.html">
+      <div class="path-icon">💉</div>
+      <span class="path-level level-menengah">Pemula → Profesional</span>
+      <h3>3. SQL Injection</h3>
+      <p>Auth bypass, UNION, error-based, blind boolean, time-based, hingga sqlmap otomatis.</p>
+      <div class="path-meta"><span>6 Lab</span><span>Web</span></div>
+    </a>
+
+    <a class="path-card" href="praktik-web.html">
+      <div class="path-icon">🐛</div>
+      <span class="path-level level-menengah">Pemula → Profesional</span>
+      <h3>4. XSS &amp; Serangan Web</h3>
+      <p>XSS (reflected/stored/DOM), CSRF, SSRF, command injection, file upload, IDOR.</p>
+      <div class="path-meta"><span>6 Lab</span><span>Web</span></div>
+    </a>
+
+    <a class="path-card" href="praktik-network.html">
+      <div class="path-icon">🌐</div>
+      <span class="path-level level-menengah">Pemula → Lanjut</span>
+      <h3>5. Serangan Jaringan</h3>
+      <p>Scanning, sniffing, ARP spoofing, DNS spoofing, dan DoS di lingkungan terkontrol.</p>
+      <div class="path-meta"><span>5 Lab</span><span>Networking</span></div>
+    </a>
+
+    <a class="path-card" href="praktik-privesc.html">
+      <div class="path-icon">⬆️</div>
+      <span class="path-level level-lanjut">Menengah → Profesional</span>
+      <h3>6. Privilege Escalation</h3>
+      <p>Enumeration, SUID/sudo/cron, kernel exploit Linux, service misconfig &amp; token Windows.</p>
+      <div class="path-meta"><span>5 Lab</span><span>Sistem</span></div>
+    </a>
+
+    <a class="path-card" href="praktik-password.html">
+      <div class="path-icon">🔓</div>
+      <span class="path-level level-menengah">Pemula → Lanjut</span>
+      <h3>7. Password &amp; Kriptografi</h3>
+      <p>Hashing, cracking John/Hashcat, enkripsi OpenSSL, dan serangan JWT.</p>
+      <div class="path-meta"><span>5 Lab</span><span>Kripto</span></div>
+    </a>
+
+    <a class="path-card" href="praktik-malware.html">
+      <div class="path-icon">🦠</div>
+      <span class="path-level level-lanjut">Menengah → Profesional</span>
+      <h3>8. Malware &amp; Forensik</h3>
+      <p>Analisis malware statis/dinamis, forensik disk, memory forensics, analisis pcap.</p>
+      <div class="path-meta"><span>5 Lab</span><span>Forensik</span></div>
+    </a>
+
+    <a class="path-card" href="praktik-binary.html">
+      <div class="path-icon">🧠</div>
+      <span class="path-level level-lanjut">Lanjut → Profesional</span>
+      <h3>9. Binary Exploitation &amp; RE</h3>
+      <p>Buffer overflow, shellcode, ROP, dan reverse engineering dengan Ghidra.</p>
+      <div class="path-meta"><span>5 Lab</span><span>Paling teknis</span></div>
+    </a>
+
+    <a class="path-card" href="praktik-ctf.html">
+      <div class="path-icon">🚩</div>
+      <span class="path-level level-pemula">Pemula → Profesional</span>
+      <h3>10. CTF &amp; Bug Bounty</h3>
+      <p>picoCTF, TryHackMe, HackTheBox, bug bounty, dan cara menulis write-up/report.</p>
+      <div class="path-meta"><span>5 Lab</span><span>Karier</span></div>
+    </a>
+
+    <a class="path-card" href="praktik-iot.html">
+      <div class="path-icon">📡</div>
+      <span class="path-level level-menengah">Pemula → Profesional</span>
+      <h3>11. IoT Security</h3>
+      <p>MQTT, ESP32, analisis firmware (binwalk), default credential, dan SDR (RTL-SDR).</p>
+      <div class="path-meta"><span>6 Lab</span><span>IoT</span></div>
+    </a>
+
+  </div>
+</section>
+
+<footer class="footer">
+  <p>🧪 CyberSec Academy — Lab Praktik. Ingat: hanya berlatih di sistem milik sendiri / lab yang diizinkan.</p>
+  <p style="margin-top:6px;"><a href="../index.html">← Kembali ke Beranda</a> · <a href="../cheatsheets.html">Cheatsheets</a></p>
+</footer>
+
+<script src="../js/app.js"></script>
+</body>
+</html>

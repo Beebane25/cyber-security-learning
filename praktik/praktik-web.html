@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XSS &amp; Serangan Web — Praktik — CyberSec Academy</title>
+  <meta name="description" content="Lab XSS reflected/stored/DOM, CSRF, SSRF, command injection, file upload, dan IDOR." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐛</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="index.html" class="active">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">PRAKTIK · KATEGORI 4 · 🐛</div>
+  <h1>XSS &amp; Serangan Web</h1>
+  <p class="mh-desc">XSS (reflected/stored/DOM), CSRF, SSRF, command injection, file upload, dan IDOR — dari pemula sampai profesional. Semua di lab DVWA milikmu sendiri.</p>
+</header>
+
+<div class="module-content">
+
+  <div class="info-box danger">
+    <div class="info-box-title">🚨 Lab memakai DVWA</div>
+    <p>Jalankan DVWA di localhost, atur security level sesuai tiap lab. Jangan pernah mencoba ke situs orang lain.</p>
+  </div>
+
+  <h2 style="color:var(--cyan);">📚 Teori &amp; Konsep Dasar</h2>
+  <p><strong>XSS</strong> menyuntikkan JavaScript ke halaman yang dieksekusi di browser korban. Akar masalahnya sama seperti SQLi: <strong>input pengguna ditampilkan kembali tanpa sanitasi</strong>. Bedanya, target XSS adalah <em>pengguna lain</em> (bukan server), sehingga dampaknya pencurian session/cookie, bukan pembacaan database.</p>
+  <table class="net-table">
+    <tr><th>Serangan</th><th>Target</th><th>Dampak Utama</th></tr>
+    <tr><td>XSS</td><td>Browser korban</td><td>Curi session/cookie</td></tr>
+    <tr><td>CSRF</td><td>Aksi korban</td><td>Paksa korban lakukan aksi</td></tr>
+    <tr><td>SSRF</td><td>Server (sebagai proxy)</td><td>Baca jaringan internal</td></tr>
+    <tr><td>Command Injection</td><td>Server (shell)</td><td>Eksekusi perintah → RCE</td></tr>
+    <tr><td>IDOR</td><td>Objek/data</td><td>Akses data milik orang lain</td></tr>
+  </table>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Kenapa Web Attack Penting</div>
+    <p>Web adalah <strong>permukaan serang terbesar</strong> — hampir semua aplikasi kini berbasis web/API. OWASP Top 10 (Modul 15) mencatat kerentanan web paling kritis, dan bug bounty didominasi temuan web seperti ini.</p>
+  </div>
+
+  <h2 style="color:var(--teal);">🌱 Level Pemula</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 1 — XSS Reflected</h3><span class="path-level level-pemula">Pemula</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Menyuntikkan JavaScript yang langsung dipantulkan kembali oleh server.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>DVWA → XSS (Reflected), level low.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Masukkan payload di kolom input:</div></div>
+    <div class="code-block"><div class="code-header"><span class="code-lang">payload</span><button class="code-copy">📋 Copy</button></div><pre>&lt;script&gt;alert('XSS')&lt;/script&gt;</pre></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Submit → jika muncul popup alert, XSS berhasil.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu membuktikan input direfleksikan tanpa sanitasi — celah XSS paling dasar.</p></div>
+  </div>
+
+  <h2 style="color:var(--gold);">🌿 Level Menengah</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 2 — XSS Stored (Persistent)</h3><span class="path-level level-menengah">Menengah</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Menyimpan payload di server sehingga tereksekusi tiap kali halaman dibuka (lebih berbahaya).</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>DVWA → XSS (Stored).</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Masukkan <code class="inline">&lt;script&gt;alert('stored')&lt;/script&gt;</code> di kolom pesan/guestbook.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Simpan → reload halaman → payload jalan terus untuk SEMUA pengunjung.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu paham kenapa stored XSS lebih berbahaya: menyerang setiap pengunjung halaman.</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 3 — XSS DOM-based</h3><span class="path-level level-menengah">Menengah</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Memahami XSS yang terjadi murni di sisi browser lewat manipulasi DOM/JavaScript.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>DVWA → XSS (DOM), level low.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Pahami kode: halaman mengambil nilai dari URL (<code class="inline">?default=...</code>) lalu menuliskannya ke DOM tanpa sanitasi.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Coba URL: <code class="inline">?default=&lt;script&gt;alert(1)&lt;/script&gt;</code></div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu bisa membedakan DOM XSS (client-side) dari reflected/stored (server-side).</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 4 — CSRF (Cross-Site Request Forgery)</h3><span class="path-level level-menengah">Menengah</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Memaksa korban melakukan aksi (ganti password) tanpa sadar lewat request palsu.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>DVWA → CSRF, level low. Ubah password, amati URL-nya (<code class="inline">?password_new=x&password_conf=x&Change=Change</code>).</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Buat halaman HTML yang otomatis memuat URL itu (img/iframe):</div></div>
+    <div class="code-block"><div class="code-header"><span class="code-lang">html</span><button class="code-copy">📋 Copy</button></div><pre>&lt;img src="http://localhost/dvwa/vulnerabilities/csrf/?password_new=hacked&password_conf=hacked&Change=Change"&gt;</pre></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Jika korban (yang sedang login) membuka halaman itu, password-nya berubah tanpa sadar.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu paham CSRF &amp; kenapa token anti-CSRF (CSRF token) itu wajib.</p></div>
+  </div>
+
+  <h2 style="color:var(--accent);">🔥 Level Lanjut</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 5 — Command Injection</h3><span class="path-level level-lanjut">Lanjut</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Menyuntikkan perintah sistem lewat input yang dieksekusi shell.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>DVWA → Command Injection, level low (fitur ping IP).</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Input normal: <code class="inline">127.0.0.1</code> → lihat output ping.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Suntik perintah tambahan: <code class="inline">127.0.0.1; whoami</code> atau <code class="inline">127.0.0.1 &amp;&amp; cat /etc/passwd</code></div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Amati output perintah sistem tereksekusi.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu bisa mengeksekusi perintah OS lewat aplikasi web — dampak hingga RCE (Remote Code Execution).</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 6 — File Upload &amp; IDOR</h3><span class="path-level level-lanjut">Lanjut</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Meng-upload file berbahaya (web shell) dan mengakses data milik user lain (IDOR).</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>DVWA → File Upload: coba upload file PHP berisi <code class="inline">&lt;?php system($_GET['c']); ?&gt;</code>.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Jika berhasil, akses shell: <code class="inline">http://localhost/dvwa/hackable/uploads/shell.php?c=whoami</code></div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Untuk IDOR: cari endpoint yang memakai id langsung (misal <code class="inline">?id=1</code>), ganti jadi <code class="inline">?id=2</code> untuk lihat data orang lain.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu bisa upload web shell (RCE) dan paham IDOR (broken access control).</p></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="index.html"><span class="nav-dir">← Kembali</span><span class="nav-title">Semua Kategori</span></a>
+    <a href="praktik-network.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Serangan Jaringan</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🐛 CyberSec Academy — Praktik Kategori 4. Hanya di lab milik sendiri.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTF &amp; Bug Bounty — Praktik — CyberSec Academy</title>
+  <meta name="description" content="Lab picoCTF, TryHackMe, HackTheBox, bug bounty, dan cara menulis write-up/report." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚩</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="index.html" class="active">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">PRAKTIK · KATEGORI 10 · 🚩</div>
+  <h1>CTF &amp; Bug Bounty</h1>
+  <p class="mh-desc">Mengasah skill lewat kompetisi CTF, platform latihan terstruktur, dan program bug bounty — dari pemula sampai profesional.</p>
+</header>
+
+<div class="module-content">
+
+  <h2 style="color:var(--cyan);">📚 Teori &amp; Konsep Dasar</h2>
+  <p><strong>Capture The Flag (CTF)</strong> adalah kompetisi keamanan di mana kamu memecahkan tantangan untuk menemukan "flag" (string penanda, biasanya <code class="inline">picoCTF{...}</code>). Kategori umum:</p>
+  <table class="net-table">
+    <tr><th>Kategori</th><th>Isi Tantangan</th><th>Skill yang Diasah</th></tr>
+    <tr><td>Web</td><td>SQLi, XSS, logic bypass</td><td>Web security</td></tr>
+    <tr><td>Cryptography</td><td>Pecah cipher/hash</td><td>Kriptografi</td></tr>
+    <tr><td>Forensics</td><td>Analisis file/gambar/pcap</td><td>Forensik</td></tr>
+    <tr><td>Binary/Pwn</td><td>Buffer overflow, reverse engineering</td><td>Binary exploitation</td></tr>
+    <tr><td>OSINT</td><td>Cari info dari sumber publik</td><td>Reconnaissance</td></tr>
+  </table>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Kenapa CTF &amp; Bug Bounty Penting</div>
+    <p>CTF melatih <strong>pola pikir pemecahan masalah</strong> dalam lingkungan aman &amp; legal, sedangkan bug bounty memungkinkanmu menerapkannya ke sistem nyata <strong>secara sah dan dibayar</strong>. Keduanya adalah jalur utama membangun reputasi &amp; portofolio.</p>
+  </div>
+
+  <h2 style="color:var(--teal);">🌱 Level Pemula</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 1 — picoCTF (CTF Pertama Kamu)</h3><span class="path-level level-pemula">Pemula</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Menyelesaikan tantangan Capture The Flag pertama — pengenalan ke pola pikir CTF.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Daftar di <code class="inline">picoctf.org</code> (gratis).</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Buka "Practice" / arsip (picoCTF 2019–2024 tersedia).</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Mulai dari <strong>General Skills</strong> &amp; <strong>Web Exploitation</strong> (termudah).</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Selesaikan 10 challenge pertama, cari flag <code class="inline">picoCTF{...}</code>.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu merasakan bagaimana kerentanan jadi teka-teki dan cara memecahkannya.</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 2 — TryHackMe Path (Belajar Terstruktur)</h3><span class="path-level level-pemula">Pemula</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Mengikuti jalur belajar terstruktur dengan lab berpandu.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Daftar di <code class="inline">tryhackme.com</code> (tier gratis ada).</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Ikuti path: <strong>Pre Security → Intro to Cyber Security → Jr Penetration Tester</strong>.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Kerjakan room satu per satu (deploy mesin, jawab soal).</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu punya jalur belajar terukur dengan lab real.</p></div>
+  </div>
+
+  <h2 style="color:var(--gold);">🌿 Level Menengah</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 3 — HackTheBox (Mesin Realistis)</h3><span class="path-level level-menengah">Menengah</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Menyelesaikan mesin yang lebih realistis tanpa panduan step-by-step.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Daftar di <code class="inline">hackthebox.com</code>, sambungkan via VPN.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Mulai dari mesin kategori <strong>Easy</strong> (misal yang sudah pensiun/retired).</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Alur: enum (nmap) → temukan service → exploit → PrivEsc → flag user &amp; root.</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Kalau stuck, baca write-up komunitas untuk belajar (bukan mencontek total).</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu menyelesaikan mesin penuh dari enum sampai root — pengalaman nyata pentest.</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 4 — Menulis Write-up (Portofolio)</h3><span class="path-level level-menengah">Menengah</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Mendokumentasikan solusi sebagai bukti skill &amp; portofolio profesional.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Pilih satu mesin/challenge yang sudah kamu selesaikan.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Tulis write-up berisi: target, langkah enum, temuan, exploit, dan screenshot.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Publikasikan di blog / GitHub / Medium.</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Gunakan ini di CV — write-up adalah bukti skill paling meyakinkan bagi rekruter.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu punya portofolio tertulis yang bisa ditunjukkan saat melamar kerja.</p></div>
+  </div>
+
+  <h2 style="color:var(--purple);">👑 Level Profesional</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 5 — Bug Bounty (Mencari Celah Nyata)</h3><span class="path-level level-profesional">Profesional</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Mencari kerentanan nyata di program bug bounty resmi secara etis &amp; legal.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Daftar di <strong>HackerOne</strong> / <strong>Bugcrowd</strong>.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Pilih program yang punya <strong>scope</strong> jelas &amp; menerima pemula (misal program dengan reward kecil / VDP).</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>BACA aturan scope dengan teliti — hanya uji domain yang diizinkan.</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Cari bug (mulai dari OWASP Top 10: IDOR, misconfig, XSS), laporkan dengan format rapi.</div></div>
+    <div class="lab-step"><div class="ls-num">5</div><div>Bersabar — bounty pertama butuh waktu, tapi tiap laporan valid = portofolio + penghasilan.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu melakukan security testing legal &amp; dibayar — puncak karier ethical hacker.</p></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="index.html"><span class="nav-dir">← Kembali</span><span class="nav-title">Semua Kategori</span></a>
+    <a href="praktik-setup.html" class="next"><span class="nav-dir">Ulangi dari awal →</span><span class="nav-title">Setup &amp; Lab Environment</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🚩 CyberSec Academy — Praktik Kategori 10. Selamat berlatih &amp; tetap etis.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+</body>
+</html>

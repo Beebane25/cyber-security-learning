@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 6: Routing &amp; Switching — CyberSec Academy</title>
+  <meta name="description" content="Modul 6: Cara switch meneruskan frame, router memilih jalur, tabel routing, VLAN, NAT, dan konfigurasi dasar Cisco & MikroTik." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔀</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand">
+    <span class="logo">🛡️</span>
+    <span>CyberSec Academy</span>
+  </a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 6 · 🔀</div>
+  <h1>Routing &amp; Switching</h1>
+  <p class="mh-desc">Pelajari cara switch meneruskan frame di jaringan lokal, cara router memilih jalur antar jaringan, tabel routing, VLAN, NAT, serta konfigurasi dasar Cisco &amp; MikroTik.</p>
+</header>
+
+<div class="module-content">
+
+  <h2>1. Perangkat Jaringan: Hub vs Switch vs Router</h2>
+  <div class="compare-grid cols-3">
+    <div class="compare-card" style="--card-color:#64748b">
+      <div class="cc-icon">📡</div>
+      <div class="cc-title">Hub</div>
+      <div class="cc-subtitle">Layer 1 (Physical)</div>
+      <ul class="cc-features">
+        <li><span class="cross">❌</span> Kirim data ke SEMUA port</li>
+        <li><span class="cross">❌</span> Tidak cerdas (broadcast)</li>
+        <li><span class="cross">❌</span> Collision domain besar</li>
+        <li><span class="cross">❌</span> Ketinggalan zaman</li>
+      </ul>
+    </div>
+    <div class="compare-card" style="--card-color:#10b981">
+      <div class="cc-icon">🔗</div>
+      <div class="cc-title">Switch</div>
+      <div class="cc-subtitle">Layer 2 (Data Link)</div>
+      <ul class="cc-features">
+        <li><span class="check">✅</span> Kirim hanya ke port tujuan</li>
+        <li><span class="check">✅</span> Pakai tabel MAC address</li>
+        <li><span class="check">✅</span> Full duplex, efisien</li>
+        <li><span class="check">✅</span> Mendukung VLAN</li>
+      </ul>
+    </div>
+    <div class="compare-card" style="--card-color:#22d3ee">
+      <div class="cc-icon">🌐</div>
+      <div class="cc-title">Router</div>
+      <div class="cc-subtitle">Layer 3 (Network)</div>
+      <ul class="cc-features">
+        <li><span class="check">✅</span> Hubungkan antar jaringan</li>
+        <li><span class="check">✅</span> Pakai tabel routing (IP)</li>
+        <li><span class="check">✅</span> Memutuskan jalur terbaik</li>
+        <li><span class="check">✅</span> NAT, firewall, dll</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>2. Switching: Meneruskan Frame</h2>
+  <p>Switch bekerja di <strong>layer 2</strong> dan membangun <strong>MAC address table</strong>. Ia "belajar" port mana yang punya MAC mana, lalu meneruskan frame hanya ke port yang tepat (bukan broadcast ke semua seperti hub).</p>
+  <div class="diagram-box">
+    <div class="diagram-label">Tabel MAC Address di Switch</div>
+    <pre>Port 1 ← MAC AA:BB:CC:00:00:01  (PC A)
+Port 2 ← MAC AA:BB:CC:00:00:02  (PC B)
+Port 3 ← MAC AA:BB:CC:00:00:03  (PC C)
+
+Frame untuk PC B → hanya dikirim ke Port 2</pre>
+  </div>
+  <p><strong>Broadcast domain</strong>: semua perangkat dalam satu VLAN/subnet menerima frame broadcast. <strong>Collision domain</strong> sudah hilang pada switch modern (full duplex).</p>
+
+  <h3>VLAN: Segmentasi Logis</h3>
+  <p><strong>VLAN</strong> (Virtual LAN) membagi satu switch fisik menjadi beberapa jaringan logis yang terisolasi. Perangkat di VLAN berbeda tidak bisa saling bicara tanpa melewati router.</p>
+  <ul>
+    <li>Meningkatkan keamanan (isolasi departemen: HR vs IT vs Tamu).</li>
+    <li>Mengurangi broadcast domain.</li>
+    <li>VLAN antar switch butuh <strong>trunking</strong> (802.1Q).</li>
+  </ul>
+
+  <h2>3. Routing: Memilih Jalur</h2>
+  <p>Router bekerja di <strong>layer 3</strong> dan memutuskan jalur terbaik ke jaringan tujuan lewat <strong>routing table</strong>. Ada dua cara router tahu jalur:</p>
+  <table class="net-table">
+    <tr><th>Jenis</th><th>Deskripsi</th><th>Contoh</th></tr>
+    <tr><td>Static routing</td><td>Rute dikonfigurasi manual oleh admin</td><td>Cocok jaringan kecil</td></tr>
+    <tr><td>Dynamic routing</td><td>Router belajar rute otomatis dari sesama router</td><td>RIP, OSPF, BGP</td></tr>
+  </table>
+
+  <h3>Protokol Routing Umum</h3>
+  <table class="spec-table">
+    <tr><th>Protokol</th><th>Tipe</th><th>Keterangan</th></tr>
+    <tr><td>RIP</td><td>Distance vector</td><td>Sederhana, maks 15 hop (jaringan kecil)</td></tr>
+    <tr><td>OSPF</td><td>Link state</td><td>Standar interior, cepat konvergen (enterprise)</td></tr>
+    <tr><td>BGP</td><td>Path vector</td><td>Routing antar AS (tulang punggung internet)</td></tr>
+    <tr><td>EIGRP</td><td>Hybrid</td><td>Proprietary Cisco</td></tr>
+  </table>
+
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Default Gateway</div>
+    <p>Saat perangkat ingin mengirim ke jaringan LAIN, ia mengirimnya ke <strong>default gateway</strong> (biasanya IP router lokal, misal 192.168.1.1). Tanpa gateway yang benar, perangkat hanya bisa bicara di subnet-nya sendiri.</p>
+  </div>
+
+  <h2>4. NAT: Satu IP Public untuk Banyak Perangkat</h2>
+  <p><strong>NAT</strong> (Network Address Translation) menerjemahkan banyak IP private lokal menjadi satu (atau beberapa) IP public saat keluar internet. Inilah kenapa semua perangkat di rumahmu bisa pakai satu koneksi internet.</p>
+  <div class="arch-diagram">
+    <div class="arch-title">Cara Kerja NAT</div>
+    <div class="arch-row">
+      <div class="arch-box info"><div class="arch-icon">🏠</div><div class="arch-label">LAN (Private)</div><div class="arch-desc">192.168.1.10, .11, .12…</div></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box teal"><div class="arch-icon">🔀</div><div class="arch-label">Router (NAT)</div><div class="arch-desc">terjemahkan IP+port</div></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box highlight"><div class="arch-icon">🌍</div><div class="arch-label">Internet</div><div class="arch-desc">1 IP public</div></div>
+    </div>
+  </div>
+
+  <h2>5. Konfigurasi Dasar (Contoh)</h2>
+  <div class="info-box cisco">
+    <div class="info-box-title">🔷 Contoh Cisco IOS</div>
+    <p>Konfigurasi VLAN dan interface di switch/router Cisco:</p>
+  </div>
+  <div class="code-block"><div class="code-header"><span class="code-lang">cisco ios</span><button class="code-copy">📋 Copy</button></div><pre>enable
+configure terminal
+vlan 10
+ name HR
+exit
+vlan 20
+ name IT
+exit
+interface GigabitEthernet0/1
+ switchport mode access
+ switchport access vlan 10
+exit
+interface GigabitEthernet0/2
+ switchport mode access
+ switchport access vlan 20
+exit
+write memory</pre></div>
+
+  <div class="info-box mikrotik">
+    <div class="info-box-title">🔶 Contoh MikroTik (RouterOS)</div>
+    <p>Menambahkan alamat IP dan route di MikroTik:</p>
+  </div>
+  <div class="code-block"><div class="code-header"><span class="code-lang">mikrotik</span><button class="code-copy">📋 Copy</button></div><pre>/ip address add address=192.168.1.1/24 interface=ether2
+/ip route add gateway=192.168.1.254
+/ip dhcp-server setup
+/interface bridge add name=bridge1
+/interface bridge port add bridge=bridge1 interface=ether2</pre></div>
+
+  <h2>6. Tutorial Praktik</h2>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre># Lihat routing table
+route print                    # Windows
+ip route show                  # Linux
+
+# Lihat jalur ke tujuan (tiap hop = 1 router)
+tracert 8.8.8.8                # Windows
+traceroute 8.8.8.8             # Linux/Mac
+
+# Lihat MAC address table di switch (tidak bisa dari PC biasa)
+# Cukup cek ARP table lokal:
+arp -a</pre></div>
+
+  <h2>7. Routing Table &amp; Keputusan Routing (Mendalam)</h2>
+  <p>Bagaimana router memilih jalur? Ia melihat <strong>routing table</strong> — daftar jaringan yang diketahui beserta jalurnya. Saat paket datang, router mencari <strong>kecocokan paling spesifik (longest prefix match)</strong>.</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">contoh routing table</span><button class="code-copy">📋 Copy</button></div><pre>Destination      Gateway        Interface
+0.0.0.0/0        192.168.1.1    eth0   ← default route (ke internet)
+192.168.1.0/24   (langsung)     eth0   ← jaringan lokal
+10.0.0.0/8       10.0.0.1       eth1   ← jaringan internal</pre></div>
+  <ul>
+    <li><strong>Default route (0.0.0.0/0)</strong> — "kalau tak cocok apa pun, kirim ke sini" (biasanya ke internet).</li>
+    <li><strong>Longest prefix match</strong> — dari dua rute yang cocok, dipilih yang paling spesifik (prefix lebih panjang).</li>
+  </ul>
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Analogi Routing</div>
+    <p>Routing table seperti peta: <code class="inline">0.0.0.0/0</code> = "semua jalan raya menuju keluar kota", <code class="inline">192.168.1.0/24</code> = "gang lokal rumahmu". Paket menuju 192.168.1.5 masuk gang lokal; paket menuju 8.8.8.8 diarahkan ke jalan raya (default route).</p>
+  </div>
+
+  <h2>8. VLAN &amp; Trunking dalam Praktik</h2>
+  <p><strong>VLAN</strong> membagi switch menjadi beberapa jaringan logis. Tapi bagaimana VLAN melewati antar switch? Lewat <strong>trunk port</strong> menggunakan standar <strong>802.1Q</strong> yang menandai (tagging) tiap frame dengan ID VLAN-nya.</p>
+  <div class="diagram-box">
+    <div class="diagram-label">VLAN tagging (802.1Q) antar switch</div>
+    <pre>Switch A ──(trunk, tagged VLAN 10 &amp; 20)── Switch B
+   |                                        |
+ port akses VLAN 10                     port akses VLAN 20
+   |                                        |
+  PC HR                                  PC IT</pre>
+  </div>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Relevansi untuk Security</div>
+    <p>VLAN adalah mekanisme <strong>segmentasi</strong> — memisahkan jaringan kritis dari jaringan tamu/umum. Salah satu kesalahan fatal adalah <strong>VLAN hopping</strong> (penyerang memanfaatkan trunk misconfig untuk lompat antar VLAN). Memahami trunk/tagging = memahami pertahanan segmentasi.</p>
+  </div>
+
+  <h2>9. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>RFC 1918</strong> — private addressing &amp; NAT. <code class="inline">https://www.rfc-editor.org/rfc/rfc1918</code></li>
+    <li><strong>RFC 2328</strong> — OSPF. <code class="inline">https://www.rfc-editor.org/rfc/rfc2328</code></li>
+    <li><strong>RFC 4271</strong> — BGP. <code class="inline">https://www.rfc-editor.org/rfc/rfc4271</code></li>
+    <li><strong>Dokumentasi Cisco</strong> — <code class="inline">https://www.cisco.com</code></li>
+    <li><strong>Dokumentasi MikroTik</strong> — <code class="inline">https://help.mikrotik.com</code></li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="06-routing-switching" id="quiz06">
+    <h3>📝 Kuis Modul 6</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Switch bekerja di layer OSI yang mana?</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> Physical (1)</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> Data Link (2)</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> Network (3)</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> Transport (4)</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Alat yang menghubungkan ANTAR jaringan berbeda dan memilih jalur adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> Hub</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> Switch</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> Router</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> Repeater</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. VLAN berfungsi untuk…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> Menghubungkan jaringan ke internet</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> Membagi satu switch menjadi beberapa jaringan logis terisolasi</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> Menambah kecepatan internet</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> Mengganti MAC address</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. NAT digunakan untuk…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> Menerjemahkan banyak IP private menjadi IP public</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> Menerjemahkan nama domain ke IP</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> Mengenkripsi lalu lintas</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> Membagi bandwidth</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Protokol routing yang menjadi tulang punggung internet (antar AS) adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> RIP</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> OSPF</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> BGP</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> EIGRP</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="05-dns-dhcp-arp.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">DNS, DHCP &amp; ARP</span></a>
+    <a href="07-wireshark.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Analisis Paket dengan Wireshark</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 6. Lanjut ke Modul 7 untuk analisis paket dengan Wireshark.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz06', ['b', 'c', 'b', 'a', 'c']);
+  initCompleteButton('06-routing-switching');
+</script>
+</body>
+</html>

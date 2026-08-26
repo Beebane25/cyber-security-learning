@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 8: Linux Fundamentals — CyberSec Academy</title>
+  <meta name="description" content="Modul 8: Filesystem Linux, permissions (chmod/chown), user & group, proses, services (systemd), dan log — bekal utama security engineer." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐧</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand">
+    <span class="logo">🛡️</span>
+    <span>CyberSec Academy</span>
+  </a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 8 · 🐧</div>
+  <h1>Linux Fundamentals</h1>
+  <p class="mh-desc">Kuasai dasar Linux: filesystem, permissions (chmod/chown), user &amp; group, proses, services (systemd), dan log. Linux adalah sistem operasi utama dunia cyber security dan server.</p>
+</header>
+
+<div class="module-content">
+
+  <h2>1. Kenapa Linux Wajib untuk Security</h2>
+  <ul>
+    <li>Sebagian besar <strong>server, cloud, dan perangkat jaringan</strong> berjalan di Linux.</li>
+    <li>Hampir semua tools security (Nmap, Wireshark, Metasploit, Burp) dikembangkan untuk Linux.</li>
+    <li>Distro khusus security: <strong>Kali Linux</strong> (pentest), <strong>Parrot OS</strong> (security), Ubuntu (server umum).</li>
+    <li>Open source → transparan, bisa dipelajari sedalam apa pun.</li>
+  </ul>
+
+  <h2>2. Filesystem Linux</h2>
+  <p>Linux memakai struktur hierarki tunggal berakar di <strong>/</strong> (root directory), bukan drive letter seperti Windows (C:, D:).</p>
+  <table class="net-table">
+    <tr><th>Direktori</th><th>Isi / Fungsi</th></tr>
+    <tr><td><code class="inline">/</code></td><td>Akar seluruh filesystem</td></tr>
+    <tr><td><code class="inline">/bin</code>, <code class="inline">/sbin</code></td><td>Binary perintah esensial (ls, cp, sh)</td></tr>
+    <tr><td><code class="inline">/etc</code></td><td>File konfigurasi sistem</td></tr>
+    <tr><td><code class="inline">/home</code></td><td>Direktori home tiap user</td></tr>
+    <tr><td><code class="inline">/var</code></td><td>Data yang berubah (log, cache)</td></tr>
+    <tr><td><code class="inline">/var/log</code></td><td>File log sistem</td></tr>
+    <tr><td><code class="inline">/tmp</code></td><td>File sementara (bisa ditulis semua orang)</td></tr>
+    <tr><td><code class="inline">/usr</code></td><td>Aplikasi &amp; library pengguna</td></tr>
+    <tr><td><code class="inline">/dev</code></td><td>File perangkat (hardware)</td></tr>
+    <tr><td><code class="inline">/proc</code>, <code class="inline">/sys</code></td><td>Informasi kernel/proses (virtual)</td></tr>
+  </table>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Semua Adalah File</div>
+    <p>Di Linux (hampir) semuanya direpresentasikan sebagai file — termasuk perangkat keras (<code class="inline">/dev/sda</code> = disk) dan proses (<code class="inline">/proc</code>). Ini konsep fundamental yang membuat Linux seragam &amp; mudah di-skrip.</p>
+  </div>
+
+  <h2>3. Permissions (Hak Akses)</h2>
+  <p>Setiap file/direktori punya izin untuk tiga kategori: <strong>owner</strong> (u), <strong>group</strong> (g), <strong>others</strong> (o). Tiap kategori punya tiga izin: <strong>read</strong> (r), <strong>write</strong> (w), <strong>execute</strong> (x).</p>
+  <div class="diagram-box">
+    <div class="diagram-label">Arti string permission -rwxr-xr--</div>
+    <pre>-   rwx   r-x   r--
+|    |     |     |
+type owner group others
+
+r = read (4), w = write (2), x = execute (1)
+755 = rwx r-x r-x
+644 = rw- r-- r--</pre>
+  </div>
+  <h4>Mengubah permission dengan chmod</h4>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre># Numerik (desimal oktal)
+chmod 755 script.sh     # owner rwx, lainnya r-x
+chmod 600 file.txt      # hanya owner yang bisa baca/tulis (rahasia)
+chmod 777 file.txt      # semua orang bisa apa saja (JANGAN untuk file sensitif)
+
+# Simbolik
+chmod +x script.sh      # tambah execute
+chmod u+x script.sh     # execute hanya untuk owner
+chmod o-w file.txt      # cabut write dari others</pre></div>
+
+  <h4>Mengubah pemilik: chown</h4>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre>chown user:group file.txt     # ganti owner & group
+chown -R user:group /dir/     # rekursif</pre></div>
+
+  <div class="info-box warning">
+    <div class="info-box-title">⚠️ Permissions &amp; PrivEsc</div>
+    <p>File dengan izin salah (misal script yang bisa ditulis "others" dan dijalankan root lewat cron) adalah celah privilege escalation klasik. Kamu akan mengeksploitasinya di Modul 19.</p>
+  </div>
+
+  <h2>4. User &amp; Group</h2>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre># User tersimpan di /etc/passwd, hash password di /etc/shadow
+cat /etc/passwd        # daftar user
+cat /etc/shadow        # hash password (perlu root)
+
+whoami                 # siapa aku?
+id                     # uid, gid, grup
+
+# Manajemen user
+sudo adduser nama      # buat user baru (Debian/Ubuntu)
+sudo passwd nama       # set password
+sudo usermod -aG sudo nama   # tambah ke grup sudo (admin)
+
+# Group
+groups                 # grup milikku
+cat /etc/group         # daftar grup</pre></div>
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Root vs Sudo</div>
+    <p><strong>root</strong> (UID 0) adalah superuser tanpa batasan. Karena berbahaya login langsung sebagai root, kita memakai <strong>sudo</strong> untuk menjalankan satu perintah dengan hak root. Prinsip: pakai hak terendah yang cukup (least privilege).</p>
+  </div>
+
+  <h2>5. Proses &amp; Services</h2>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre>ps aux                # daftar semua proses
+ps -ef | grep apache  # cari proses tertentu
+top / htop            # monitor proses real-time
+kill 1234             # hentikan proses (PID)
+kill -9 1234          # paksa hentikan
+
+# Services (systemd)
+systemctl status sshd      # status service
+systemctl start nginx      # mulai
+systemctl stop nginx       # hentikan
+systemctl enable nginx     # jalan saat boot
+systemctl disable nginx    # matikan saat boot
+journalctl -u sshd         # log suatu service</pre></div>
+
+  <h2>6. Log &amp; Monitoring</h2>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre>tail -f /var/log/syslog       # ikuti log sistem (Debian)
+tail -f /var/log/auth.log     # log autentikasi (login berhasil/gagal)
+journalctl                    # semua log systemd
+journalctl -f                 # ikuti log live
+dmesg | tail                  # pesan kernel</pre></div>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Log &amp; Deteksi Intrusi</div>
+    <p>Log autentikasi (<code class="inline">/var/log/auth.log</code>) adalah tempat pertama dicek saat ada dugaan serangan: login gagal berulang, akses SSH dari IP asing, dll. Kemampuan membaca log = kemampuan deteksi dini.</p>
+  </div>
+
+  <h2>7. Tutorial Praktik</h2>
+  <ol>
+    <li>Jalankan <code class="inline">pwd</code>, lalu <code class="inline">ls -la /</code> untuk melihat struktur root.</li>
+    <li>Buat file: <code class="inline">echo "rahasia" > /tmp/tes.txt</code>, cek permission dengan <code class="inline">ls -l /tmp/tes.txt</code>.</li>
+    <li>Ubah izin: <code class="inline">chmod 600 /tmp/tes.txt</code>, lalu <code class="inline">cat /tmp/tes.txt</code> masih bisa? (owner selalu bisa).</li>
+    <li>Buat user percobaan: <code class="inline">sudo adduser tes1</code>, cek dengan <code class="inline">id tes1</code>.</li>
+    <li>Cek proses: <code class="inline">ps aux | head</code>, lalu lihat log <code class="inline">tail /var/log/syslog</code>.</li>
+  </ol>
+
+  <h2>8. Permission Bits Khusus: SUID, SGID &amp; Sticky Bit</h2>
+  <p>Selain r/w/x, ada tiga bit spesial yang sangat penting di dunia security:</p>
+  <table class="net-table">
+    <tr><th>Bit</th><th>Notasi</th><th>Efek</th><th>Contoh</th></tr>
+    <tr><td>SUID (Set User ID)</td><td><code class="inline">-rws------</code></td><td>File jalan dengan hak PEMILIK (bukan pemanggil)</td><td>/usr/bin/passwd (jalan sebagai root)</td></tr>
+    <tr><td>SGID (Set Group ID)</td><td><code class="inline">-rwxr-s---</code></td><td>File jalan dengan hak GROUP</td><td>/usr/bin/wall</td></tr>
+    <tr><td>Sticky bit</td><td><code class="inline">drwxrwxrwt</code></td><td>Hanya pemilik file yang bisa hapus (di dir bersama)</td><td>/tmp</td></tr>
+  </table>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre># Cari file SUID (sering jadi target PrivEsc)
+find / -perm -4000 -type f 2&gt;/dev/null
+
+# Cari file SGID
+find / -perm -2000 -type f 2&gt;/dev/null
+
+# Lihat permission lengkap (termasuk bit spesial)
+ls -la /usr/bin/passwd</pre></div>
+  <div class="info-box danger">
+    <div class="info-box-title">🚨 SUID &amp; PrivEsc</div>
+    <p>File SUID root adalah <strong>pedang bermata dua</strong>: dibutuhkan (seperti passwd), tapi jika ada binary SUID yang bisa dieksploitasi, penyerang bisa naik ke root. Inilah kenapa di Modul 19 (PrivEsc) langkah pertama selalu <code class="inline">find / -perm -4000</code>.</p>
+  </div>
+
+  <h2>9. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>Linux man pages</strong> — <code class="inline">man chmod</code>, <code class="inline">man systemctl</code>.</li>
+    <li><strong>The Linux Command Line (buku gratis)</strong> — <code class="inline">https://linuxcommand.org</code></li>
+    <li><strong>OverTheWire Bandit</strong> — game latihan Linux. <code class="inline">https://overthewire.org/wargames/bandit/</code></li>
+    <li><strong>Kali Linux docs</strong> — <code class="inline">https://www.kali.org/docs/</code></li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="08-linux-fundamentals" id="quiz08">
+    <h3>📝 Kuis Modul 8</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Direktori yang berisi file konfigurasi sistem di Linux adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> /home</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> /etc</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> /bin</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> /var</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Perintah untuk mengubah izin file menjadi rwx r-x r-x adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> chmod 600</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> chmod 755</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> chmod 666</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> chmod 777</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. UID dari user root adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> 0</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> 1</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> 100</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> 1000</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. Perintah untuk melihat proses yang sedang berjalan beserta detailnya adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> ls -la</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> ps aux</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> cat /etc/passwd</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> systemctl</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Log yang berisi catatan login berhasil/gagal di Debian/Ubuntu adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> /var/log/syslog</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> /var/log/auth.log</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> /var/log/kern.log</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> /tmp/auth</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="07-wireshark.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Analisis Paket dengan Wireshark</span></a>
+    <a href="09-linux-cli-bash.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Linux CLI &amp; Bash Scripting</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 8. Lanjut ke Modul 9 untuk command line lanjutan &amp; Bash scripting.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz08', ['b', 'b', 'a', 'b', 'b']);
+  initCompleteButton('08-linux-fundamentals');
+</script>
+</body>
+</html>

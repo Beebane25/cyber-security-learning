@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 12: Web Fundamentals — CyberSec Academy</title>
+  <meta name="description" content="Modul 12: Request-response HTTP, metode, header, cookie & session, serta dasar HTML/JS/SQL yang wajib dikuasai sebelum belajar web hacking." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand">
+    <span class="logo">🛡️</span>
+    <span>CyberSec Academy</span>
+  </a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 12 · 🌍</div>
+  <h1>Web Fundamentals</h1>
+  <p class="mh-desc">Pahami request-response HTTP, metode, status code, header, cookie &amp; session, serta dasar HTML/JavaScript/SQL yang wajib dikuasai sebelum masuk ke web hacking (OWASP).</p>
+</header>
+
+<div class="module-content">
+
+  <h2>1. Cara Kerja Web: Client vs Server</h2>
+  <p>Web bekerja dengan model <strong>request-response</strong>: browser (client) meminta sesuatu, server menjawab.</p>
+  <div class="arch-diagram">
+    <div class="arch-title">Model Request-Response</div>
+    <div class="arch-row">
+      <div class="arch-box info"><div class="arch-icon">🖥️</div><div class="arch-label">Browser (Client)</div><div class="arch-desc">mengirim HTTP request</div></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box highlight"><div class="arch-icon">🌐</div><div class="arch-label">HTTP Request</div><div class="arch-desc">GET /index.html</div></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box teal"><div class="arch-icon">🖧</div><div class="arch-label">Web Server</div><div class="arch-desc">membalas HTTP response</div></div>
+    </div>
+  </div>
+
+  <h2>2. HTTP: Metode &amp; Status Code</h2>
+  <h3>Metode HTTP</h3>
+  <table class="net-table">
+    <tr><th>Metode</th><th>Fungsi</th></tr>
+    <tr><td>GET</td><td>Ambil data (paling umum)</td></tr>
+    <tr><td>POST</td><td>Kirim data (form, login)</td></tr>
+    <tr><td>PUT</td><td>Ganti / upload resource</td></tr>
+    <tr><td>DELETE</td><td>Hapus resource</td></tr>
+    <tr><td>HEAD</td><td>Header saja (tanpa body)</td></tr>
+    <tr><td>OPTIONS</td><td>Tanya metode yang didukung</td></tr>
+  </table>
+
+  <h3>Status Code (3 digit)</h3>
+  <table class="spec-table">
+    <tr><th>Range</th><th>Arti</th><th>Contoh</th></tr>
+    <tr><td>2xx</td><td class="ok">Sukses</td><td>200 OK, 201 Created, 204 No Content</td></tr>
+    <tr><td>3xx</td><td>Redirect</td><td>301 Moved Permanently, 302 Found</td></tr>
+    <tr><td>4xx</td><td class="no">Error client</td><td>403 Forbidden, 404 Not Found</td></tr>
+    <tr><td>5xx</td><td class="no">Error server</td><td>500 Internal Server Error, 503 Unavailable</td></tr>
+  </table>
+
+  <h3>Header Penting</h3>
+  <div class="code-block"><div class="code-header"><span class="code-lang">http</span><button class="code-copy">📋 Copy</button></div><pre># Contoh request
+GET /index.php?id=1 HTTP/1.1
+Host: example.com
+User-Agent: Mozilla/5.0 ...
+Cookie: session=abc123
+Referer: https://example.com/home
+
+# Contoh response
+HTTP/1.1 200 OK
+Content-Type: text/html
+Set-Cookie: session=xyz789; HttpOnly
+Content-Length: 512</pre></div>
+
+  <h2>3. URL &amp; Query String</h2>
+  <div class="diagram-box">
+    <div class="diagram-label">Anatomi URL</div>
+    <pre>https://www.example.com:443/path?key=value&id=1#fragment
+└─┬──┘  └─────┬─────┘ └┬┘ └──┬──┘ └────┬─────┘ └──┬──┘
+ scheme    host      port path   query string  fragment</pre>
+  </div>
+  <p><strong>Query string</strong> (bagian setelah <code class="inline">?</code>) adalah parameter yang dikirim lewat GET — dan sering menjadi titik masuk serangan (SQLi, XSS) karena nilainya langsung dipakai server.</p>
+
+  <h2>4. HTML &amp; JavaScript (Dasar)</h2>
+  <div class="code-block"><div class="code-header"><span class="code-lang">html+js</span><button class="code-copy">📋 Copy</button></div><pre>&lt;!-- Struktur dasar HTML --&gt;
+&lt;html&gt;
+  &lt;head&gt;&lt;title&gt;Judul&lt;/title&gt;&lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Halo&lt;/h1&gt;
+    &lt;p id="teks"&gt;Ini paragraf&lt;/p&gt;
+    &lt;script&gt;
+      // JavaScript mengubah isi halaman
+      document.getElementById("teks").innerHTML = "Diubah JS";
+    &lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</pre></div>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Relevansi untuk XSS</div>
+    <p>XSS terjadi ketika input user dimasukkan ke HTML/JS <em>tanpa sanitasi</em>, sehingga script penyerang ikut tereksekusi. Memahami DOM &amp; <code class="inline">innerHTML</code> adalah dasar memahami XSS.</p>
+  </div>
+
+  <h2>5. Cookie &amp; Session</h2>
+  <p>HTTP bersifat <strong>stateless</strong> (tiap request independen). Untuk "mengingat" siapa kamu, server memakai <strong>cookie</strong> (data kecil di browser) dan <strong>session</strong> (data di server).</p>
+  <table class="net-table">
+    <tr><th>Konsep</th><th>Lokasi</th><th>Fungsi</th></tr>
+    <tr><td>Cookie</td><td>Browser</td><td>Menyimpan token/session ID</td></tr>
+    <tr><td>Session</td><td>Server</td><td>Menyimpan state user (login, keranjang)</td></tr>
+  </table>
+  <p>Flag cookie penting untuk keamanan:</p>
+  <ul>
+    <li><strong>HttpOnly</strong> — cookie tak bisa dibaca JavaScript (mencegah pencurian via XSS).</li>
+    <li><strong>Secure</strong> — cookie hanya dikirim lewat HTTPS.</li>
+    <li><strong>SameSite</strong> — batasi pengiriman antar situs (mencegah CSRF).</li>
+  </ul>
+
+  <h2>6. SQL Dasar (Wajib untuk SQLi)</h2>
+  <div class="code-block"><div class="code-header"><span class="code-lang">sql</span><button class="code-copy">📋 Copy</button></div><pre>-- Ambil semua data dari tabel users
+SELECT * FROM users;
+
+-- Filter
+SELECT * FROM users WHERE username = 'admin';
+
+-- Gabungkan dua tabel (penting untuk UNION SQLi)
+SELECT name, email FROM users
+UNION SELECT user, password FROM admin;
+
+-- Komentar SQL (dipakai di SQL injection)
+-- ini komentar (MySQL)
+/* ini komentar */</pre></div>
+
+  <h2>7. Tutorial Praktik</h2>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre># Lihat header lengkap (curl verbose)
+curl -v http://example.com
+
+# Header saja
+curl -I http://example.com
+
+# Kirim GET dengan parameter
+curl "http://example.com/?id=1"
+
+# Kirim POST (data form)
+curl -X POST -d "username=admin&password=123" http://example.com/login
+
+# Di browser: buka DevTools (F12) → tab Network → reload → klik request pertama</pre></div>
+
+  <h2>8. HTTP Request &amp; Response Lengkap (Bedah Detail)</h2>
+  <p>Melihat satu request HTTP lengkap adalah cara terbaik memahami web. Ini contoh request saat login ke sebuah situs:</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">http — request</span><button class="code-copy">📋 Copy</button></div><pre>POST /login HTTP/1.1
+Host: example.com
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 31
+Cookie: session=abc123; theme=dark
+
+username=admin&amp;password=secret</pre></div>
+  <div class="code-block"><div class="code-header"><span class="code-lang">http — response</span><button class="code-copy">📋 Copy</button></div><pre>HTTP/1.1 302 Found
+Location: /dashboard
+Set-Cookie: session=xyz789; HttpOnly; Secure; SameSite=Lax
+Content-Length: 0</pre></div>
+  <p>Perhatikan detail penting:</p>
+  <ul>
+    <li><strong>Body terpisah dari header</strong> oleh satu baris kosong (<code class="inline">\r\n\r\n</code>).</li>
+    <li><strong>Cookie</strong> dikirim client (request) dan di-set server (response via <code class="inline">Set-Cookie</code>).</li>
+    <li><strong>Flag cookie</strong> (HttpOnly/Secure/SameSite) menentukan keamanannya — kamu akan melihat ini lagi di Modul 15 (OWASP).</li>
+  </ul>
+
+  <h2>9. Konsep Stateless &amp; State Management</h2>
+  <p>HTTP bersifat <strong>stateless</strong> — tiap request independen, server "lupa" request sebelumnya. Tapi aplikasi butuh mengingat siapa kamu (login). Solusinya <strong>state management</strong>:</p>
+  <table class="net-table">
+    <tr><th>Mekanisme</th><th>Lokasi</th><th>Contoh</th></tr>
+    <tr><td>Cookie</td><td>Browser</td><td>Session ID, preferensi</td></tr>
+    <tr><td>Session</td><td>Server</td><td>Data login, keranjang belanja</td></tr>
+    <tr><td>Token (JWT)</td><td>Client (header)</td><td>API auth, SPA</td></tr>
+  </table>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Relevansi untuk Hacking</div>
+    <p>Kebanyakan serangan web berputar di sekitar state ini: <strong>session hijacking</strong> (curi cookie), <strong>JWT attack</strong> (palsukan token), <strong>CSRF</strong> (manfaatkan cookie yang terkirim otomatis). Paham cara state disimpan = paham cara menyerangnya.</p>
+  </div>
+
+  <h2>10. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>MDN Web Docs</strong> — <code class="inline">https://developer.mozilla.org</code></li>
+    <li><strong>RFC 7230</strong> — HTTP/1.1. <code class="inline">https://www.rfc-editor.org/rfc/rfc7230</code></li>
+    <li><strong>W3Schools</strong> — HTML/JS/SQL dasar. <code class="inline">https://www.w3schools.com</code></li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="12-web-fundamentals" id="quiz12">
+    <h3>📝 Kuis Modul 12</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Metode HTTP untuk mengambil data halaman adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> POST</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> GET</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> DELETE</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> PUT</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Status code 404 menandakan…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> Sukses</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> Redirect</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> Server error</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> Not Found (resource tak ada)</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Flag cookie yang mencegah JavaScript membacanya (anti-XSS) adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> HttpOnly</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> Secure</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> SameSite</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> Expires</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. Bagian URL setelah karakter "?" disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> Fragment</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> Path</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> Query string</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> Host</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Perintah SQL untuk mengambil semua kolom dari tabel users adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> GET users</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> SELECT * FROM users</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> SHOW users</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> FETCH users</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="11-python-security.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Python untuk Security</span></a>
+    <a href="13-infosec.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Keamanan Informasi (CIA &amp; Kontrol)</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 12. Lanjut ke Modul 13 untuk Keamanan Informasi.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz12', ['b', 'd', 'a', 'c', 'b']);
+  initCompleteButton('12-web-fundamentals');
+</script>
+</body>
+</html>

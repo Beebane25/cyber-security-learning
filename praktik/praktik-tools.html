@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tools &amp; Cara Penggunaannya — Praktik — CyberSec Academy</title>
+  <meta name="description" content="Lab cara menggunakan berbagai tools: Nmap, Wireshark, Netcat, Burp Suite, sqlmap, John/Hashcat, Hydra, Metasploit, Ghidra." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="index.html" class="active">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">PRAKTIK · KATEGORI 2 · 🧰</div>
+  <h1>Tools &amp; Cara Penggunaannya</h1>
+  <p class="mh-desc">Kuasai tools utama cyber security dengan praktik nyata. Urut dari yang paling dasar (Nmap, Wireshark, Netcat) hingga lanjut (Metasploit, Ghidra).</p>
+</header>
+
+<div class="module-content">
+
+  <h2 style="color:var(--cyan);">📚 Teori &amp; Konsep Dasar</h2>
+  <p>Sebelum praktik, pahami dulu <strong>di mana tools ini dipakai dalam alur kerja</strong>. Penetration testing umumnya mengikuti urutan:</p>
+  <div class="flow-container">
+    <div class="flow-title">Alur Kerja Pentest &amp; Tools-nya</div>
+    <div class="flow-steps">
+      <div class="flow-step"><div class="flow-step-num">1</div><div class="flow-step-content"><h4>Reconnaissance</h4><p>Kumpulkan info target — Nmap, Wireshark, Gobuster.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">2</div><div class="flow-step-content"><h4>Scanning &amp; Enumeration</h4><p>Petakan port/service — Nmap, Netcat.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">3</div><div class="flow-step-content"><h4>Exploitation</h4><p>Manfaatkan celah — Metasploit, sqlmap, Burp.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">4</div><div class="flow-step-content"><h4>Post-Exploitation</h4><p>PrivEsc &amp; kumpulkan kredensial — John, Hashcat, Hydra.</p></div></div>
+    </div>
+  </div>
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Aturan Emas Tools</div>
+    <p>Tools hanyalah alat. Seorang profesional paham <strong>APA yang dilakukan tools di balik layar</strong> — Nmap mengirim paket SYN, sqlmap menyuntikkan payload SQL, Hydra mencoba kombinasi login. Paham konsepnya dulu (lihat Modul), baru tools-nya jadi pengali kecepatan.</p>
+  </div>
+
+  <h2 style="color:var(--teal);">🌱 Level Pemula</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 1 — Nmap (Network Scanner)</h3><span class="path-level level-pemula">Pemula</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Menguasai scanning: menemukan host, port terbuka, versi service, dan OS target.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Ping sweep jaringan lokal: <code class="inline">nmap -sn 192.168.1.0/24</code></div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Scan port target latihan resmi: <code class="inline">nmap scanme.nmap.org</code></div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Versi + OS: <code class="inline">nmap -sV -O scanme.nmap.org</code></div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Semua port: <code class="inline">nmap -p- -oN hasil.txt scanme.nmap.org</code></div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu bisa membedakan state open/closed/filtered dan membaca versi service.</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 2 — Wireshark (Packet Analyzer)</h3><span class="path-level level-pemula">Pemula</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Menangkap &amp; membedah traffic, memahami tiap layer paket.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Start capture di interface aktif, buka <code class="inline">http://example.com</code>.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Stop, filter <code class="inline">http</code> → Follow TCP Stream untuk lihat request/response.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Coba filter: <code class="inline">tcp.flags.syn==1</code>, <code class="inline">dns</code>, <code class="inline">icmp</code>.</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Klik satu paket, bedah per layer (Ethernet → IP → TCP → HTTP).</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu bisa membedah satu paket lengkap per layer.</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 3 — Netcat (Swiss Army Knife Jaringan)</h3><span class="path-level level-pemula">Pemula</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Memakai netcat untuk test koneksi, banner grabbing, dan transfer file.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Test port terbuka: <code class="inline">nc -zv example.com 80</code></div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Banner grab: <code class="inline">echo | nc example.com 80</code></div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Listener (di mesin A): <code class="inline">nc -lvnp 4444</code></div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Konek (dari mesin B): <code class="inline">nc IP-A 4444</code> → ketik teks, lihat terkirim.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu bisa buka listener &amp; konek, dasar dari reverse shell.</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 4 — Gobuster / Dirb (Directory Fuzzing)</h3><span class="path-level level-pemula">Pemula</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Menemukan direktori/file tersembunyi di website (untuk target milik sendiri / lab).</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Jalankan DVWA lokal (lihat kategori Setup).</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Fuzz direktori:</div></div>
+    <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre>gobuster dir -u http://localhost -w /usr/share/wordlists/dirb/common.txt</pre></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Amati hasil: direktori yang ditemukan (misal /config, /admin).</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu bisa menemukan path tersembunyi yang bisa jadi titik masuk.</p></div>
+  </div>
+
+  <h2 style="color:var(--gold);">🌿 Level Menengah</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 5 — Burp Suite (Web Proxy)</h3><span class="path-level level-menengah">Menengah</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Mencegat &amp; memodifikasi request HTTP — tool utama pengujian web security.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Install Burp Suite Community, buka, pilih tab <strong>Proxy</strong>.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Set browser pakai proxy <code class="inline">127.0.0.1:8080</code> (atau pakai browser bawaan Burp).</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Buka website, lihat request muncul di <strong>HTTP History</strong>.</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Klik kanan request → <strong>Send to Repeater</strong> → modifikasi parameter → kirim ulang, amati respon.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu bisa mencegat, memodifikasi, dan mengirim ulang request — fondasi semua pengujian web.</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 6 — sqlmap (Automasi SQL Injection)</h3><span class="path-level level-menengah">Menengah</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Mengotomasi deteksi &amp; eksploitasi SQL Injection pada target lab.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Buka DVWA → SQL Injection (level low), catat URL &amp; cookie session.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Jalankan sqlmap:</div></div>
+    <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre>sqlmap -u "http://localhost/vulnerabilities/sqli/?id=1&Submit=Submit" --cookie="PHPSESSID=xxx; security=low" --dbs</pre></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Amati sqlmap menemukan DBMS &amp; daftar database.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu paham cara sqlmap bekerja (dan kenapa manual SQLi tetap penting).</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 7 — John the Ripper &amp; Hashcat (Cracking)</h3><span class="path-level level-menengah">Menengah</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Memecah hash password milik sendiri dengan dua tool cracking utama.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Buat hash &amp; wordlist sendiri (lihat kategori Password).</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>John: <code class="inline">john --wordlist=wordlist.txt hash.txt</code></div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Hashcat: <code class="inline">hashcat -m 0 hash.txt wordlist.txt</code> (mode 0 = MD5).</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu bisa crack hash dan tahu beda kedua tool (CPU vs GPU).</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 8 — Hydra (Brute Force Online)</h3><span class="path-level level-menengah">Menengah</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Menguji kekuatan password layanan (SSH/FTP/HTTP) dengan brute force — hanya ke target lab milik sendiri.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Siapkan service SSH di VM milikmu (misal Metasploitable).</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Jalankan Hydra:</div></div>
+    <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre>hydra -l msfadmin -P /usr/share/wordlists/rockyou.txt ssh://IP-target</pre></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Amati jika Hydra menemukan password yang benar.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu paham cara kerja brute force online &amp; kenapa rate-limiting/lockout itu penting.</p></div>
+  </div>
+
+  <h2 style="color:var(--accent);">🔥 Level Lanjut</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 9 — Metasploit (Exploitation Framework)</h3><span class="path-level level-lanjut">Lanjut</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Menggunakan Metasploit untuk mengeksploitasi mesin lab rentan dan mendapat shell.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Scan Metasploitable 2: <code class="inline">nmap -sV IP-target</code>.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Buka <code class="inline">msfconsole</code>, cari exploit sesuai hasil scan.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Contoh (vsftpd backdoor):</div></div>
+    <div class="code-block"><div class="code-header"><span class="code-lang">msf</span><button class="code-copy">📋 Copy</button></div><pre>use exploit/unix/ftp/vsftpd_234_backdoor
+set RHOSTS IP-target
+run</pre></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Dapat shell → jalankan <code class="inline">whoami</code>, <code class="inline">id</code>.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu bisa exploit → shell → kontrol target lab.</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 10 — Ghidra (Reverse Engineering)</h3><span class="path-level level-lanjut">Lanjut</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Membedah binary untuk memahami alur program &amp; menemukan fungsi tersembunyi.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Unduh Ghidra (ghidra-sre.org), install, buka proyek baru.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Import binary sederhana (misal hasil compile sendiri atau challenge picoCTF).</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Auto-analyze → buka <strong>Decompiler</strong> untuk lihat kode C-like.</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Cari fungsi <code class="inline">main</code>, baca alur, identifikasi variabel &amp; perbandingan.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu bisa membaca binary sebagai kode, dasar reverse engineering &amp; binary exploitation.</p></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="index.html"><span class="nav-dir">← Kembali</span><span class="nav-title">Semua Kategori</span></a>
+    <a href="praktik-sqli.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">SQL Injection</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🧰 CyberSec Academy — Praktik Kategori 2. Hanya berlatih di target milik sendiri.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+</body>
+</html>

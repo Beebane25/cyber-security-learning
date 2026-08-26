@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 4: TCP, UDP &amp; Port — CyberSec Academy</title>
+  <meta name="description" content="Modul 4: Perbedaan TCP vs UDP, 3-way handshake, flag TCP, nomor port, dan cara kerja transport layer." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔌</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand">
+    <span class="logo">🛡️</span>
+    <span>CyberSec Academy</span>
+  </a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 4 · 🔌</div>
+  <h1>TCP, UDP &amp; Port</h1>
+  <p class="mh-desc">Pahami perbedaan TCP vs UDP, proses 3-way handshake, flag TCP, nomor port, dan cara transport layer mengantar data antara aplikasi-aplikasi.</p>
+</header>
+
+<div class="module-content">
+
+  <h2>1. Peran Transport Layer</h2>
+  <p>Setelah IP (layer 3) mengantar paket ke perangkat yang benar, <strong>transport layer (layer 4)</strong> bertugas mengantar data ke <strong>aplikasi yang benar</strong> di dalam perangkat itu. Caranya dengan <strong>port number</strong>.</p>
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Analogi Apartemen</div>
+    <p>IP address = alamat gedung apartemen. Port = nomor unit apartemen. Surat (data) harus sampai ke gedung (IP) DAN unit yang tepat (port). Satu gedung punya banyak unit, begitu juga satu perangkat punya banyak aplikasi yang pakai port berbeda.</p>
+  </div>
+  <p>Ada dua protokol utama di transport layer: <strong>TCP</strong> dan <strong>UDP</strong>.</p>
+
+  <h2>2. TCP: Andalan &amp; Berorientasi Koneksi</h2>
+  <p><strong>TCP</strong> (Transmission Control Protocol) bersifat <strong>connection-oriented</strong> dan <strong>reliable</strong>. Artinya sebelum kirim data, kedua pihak "berkenalan" dulu (handshake), dan tiap data dijamin sampai (ada konfirmasi). Cocok untuk hal yang tidak boleh hilang: web, email, download, SSH.</p>
+
+  <h3>3-Way Handshake</h3>
+  <p>Proses membuka koneksi TCP terdiri dari tiga langkah:</p>
+  <div class="flow-container">
+    <div class="flow-title">TCP 3-Way Handshake (SYN → SYN-ACK → ACK)</div>
+    <div class="flow-steps">
+      <div class="flow-step"><div class="flow-step-num">1</div><div class="flow-step-content"><h4>SYN</h4><p>Client → Server: "Halo, mau buka koneksi. Ini nomor urut awal aku (seq=x)."</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">2</div><div class="flow-step-content"><h4>SYN-ACK</h4><p>Server → Client: "Boleh. Aku balas, ini nomor urutku (seq=y), dan ack=x+1."</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">3</div><div class="flow-step-content"><h4>ACK</h4><p>Client → Server: "Siap. Ack=y+1. Mulai kirim data."</p></div></div>
+    </div>
+  </div>
+
+  <h3>Nomor Urut &amp; ACK</h3>
+  <p>Setiap byte data diberi <strong>sequence number</strong>. Penerima membalas dengan <strong>acknowledgement (ACK)</strong> untuk mengonfirmasi byte sudah diterima. Jika tidak ada ACK dalam waktu tertentu, pengirim mengirim ulang (retransmission) — inilah yang membuat TCP andal.</p>
+
+  <h3>Flow Control (Window)</h3>
+  <p>TCP memakai <strong>window size</strong> untuk mengatur seberapa banyak data boleh dikirim sebelum menunggu ACK — mencegah pengirim "membanjiri" penerima yang lambat.</p>
+
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Penutupan Koneksi (4-Way)</div>
+    <p>Menutup koneksi lebih panjang dari membukanya: FIN dari A → ACK dari B → FIN dari B → ACK dari A. Direkayasa demikian agar kedua arah bisa menuntaskan sisa data sebelum benar-benar putus.</p>
+  </div>
+
+  <h2>3. TCP Flags</h2>
+  <table class="net-table">
+    <tr><th>Flag</th><th>Nama</th><th>Fungsi</th></tr>
+    <tr><td>SYN</td><td>Synchronize</td><td>Membuka koneksi</td></tr>
+    <tr><td>ACK</td><td>Acknowledge</td><td>Konfirmasi data diterima</td></tr>
+    <tr><td>FIN</td><td>Finish</td><td>Menutup koneksi (normal)</td></tr>
+    <tr><td>RST</td><td>Reset</td><td>Memutus koneksi dengan paksa (error)</td></tr>
+    <tr><td>PSH</td><td>Push</td><td>Kirim data segera ke aplikasi</td></tr>
+    <tr><td>URG</td><td>Urgent</td><td>Data prioritas darurat</td></tr>
+  </table>
+  <div class="info-box warning">
+    <div class="info-box-title">⚠️ Flag &amp; Keamanan</div>
+    <p>Kombinasi flag tertentu dipakai penyerang: <strong>SYN flood</strong> (banjir SYN tanpa menyelesaikan handshake) untuk serangan DoS, dan <strong>port scan</strong> membedakan port terbuka/tertutup dari respon SYN-ACK vs RST. Kamu akan memakainya di modul Nmap.</p>
+  </div>
+
+  <h2>4. UDP: Cepat &amp; Tanpa Koneksi</h2>
+  <p><strong>UDP</strong> (User Datagram Protocol) bersifat <strong>connectionless</strong> dan <strong>unreliable</strong>. Data dikirim langsung tanpa handshake dan tanpa konfirmasi. Lebih cepat, tapi tidak ada jaminan sampai.</p>
+  <ul>
+    <li>Cocok untuk: <strong>streaming video</strong>, <strong>game online</strong>, <strong>VoIP</strong>, <strong>DNS query</strong>, <strong>DHCP</strong> — di mana kecepatan lebih penting daripada satu-dua paket hilang.</li>
+    <li>Satu paket UDP disebut <strong>datagram</strong>.</li>
+  </ul>
+
+  <h2>5. Perbandingan TCP vs UDP</h2>
+  <div class="compare-grid cols-2">
+    <div class="compare-card" style="--card-color:#10b981">
+      <div class="cc-icon">🔗</div>
+      <div class="cc-title">TCP</div>
+      <div class="cc-subtitle">Connection-oriented &amp; reliable</div>
+      <ul class="cc-features">
+        <li><span class="check">✅</span> Ada handshake &amp; konfirmasi</li>
+        <li><span class="check">✅</span> Data dijamin sampai &amp; berurutan</li>
+        <li><span class="check">✅</span> Ada flow control</li>
+        <li><span class="cross">❌</span> Lebih lambat (overhead besar)</li>
+        <li><span class="check">✅</span> Web, email, SSH, FTP</li>
+      </ul>
+    </div>
+    <div class="compare-card" style="--card-color:#22d3ee">
+      <div class="cc-icon">⚡</div>
+      <div class="cc-title">UDP</div>
+      <div class="cc-subtitle">Connectionless &amp; lightweight</div>
+      <ul class="cc-features">
+        <li><span class="cross">❌</span> Tanpa handshake / konfirmasi</li>
+        <li><span class="cross">❌</span> Data bisa hilang / tak berurutan</li>
+        <li><span class="cross">❌</span> Tanpa flow control</li>
+        <li><span class="check">✅</span> Sangat cepat (overhead kecil)</li>
+        <li><span class="check">✅</span> Streaming, game, DNS, VoIP</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>6. Port: Pintu Aplikasi</h2>
+  <p>Port adalah angka 16-bit (0–65535) yang mengidentifikasi layanan/aplikasi. Terbagi tiga rentang:</p>
+  <table class="net-table">
+    <tr><th>Rentang</th><th>Nama</th><th>Keterangan</th></tr>
+    <tr><td>0 – 1023</td><td>Well-known ports</td><td>Layanan standar (perlu hak admin)</td></tr>
+    <tr><td>1024 – 49151</td><td>Registered ports</td><td>Layanan vendor/aplikasi</td></tr>
+    <tr><td>49152 – 65535</td><td>Dynamic/private</td><td>Port sementara untuk client</td></tr>
+  </table>
+
+  <p>Port well-known yang wajib dihafal:</p>
+  <table class="spec-table">
+    <tr><th>Port</th><th>Protokol</th><th>Layanan</th></tr>
+    <tr><td>21</td><td>TCP</td><td>FTP</td></tr>
+    <tr><td>22</td><td>TCP</td><td>SSH</td></tr>
+    <tr><td>23</td><td>TCP</td><td>Telnet</td></tr>
+    <tr><td>25</td><td>TCP</td><td>SMTP (email)</td></tr>
+    <tr><td>53</td><td>UDP/TCP</td><td>DNS</td></tr>
+    <tr><td>80</td><td>TCP</td><td>HTTP</td></tr>
+    <tr><td>443</td><td>TCP</td><td>HTTPS</td></tr>
+    <tr><td>445</td><td>TCP</td><td>SMB (file sharing)</td></tr>
+    <tr><td>3389</td><td>TCP</td><td>RDP (remote desktop)</td></tr>
+  </table>
+
+  <h2>7. Socket = IP + Port</h2>
+  <p>Gabungan <strong>alamat IP</strong> dan <strong>port</strong> disebut <strong>socket</strong>. Koneksi lengkap diidentifikasi oleh 4 hal: IP sumber, port sumber, IP tujuan, port tujuan.</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">text</span><button class="code-copy">📋 Copy</button></div><pre>Contoh koneksi web:
+Sumber    : 192.168.1.10 : 50512  (browser kamu, port acak)
+Tujuan    : 93.184.216.34: 443   (server web, HTTPS)
+
+Socket sumber = 192.168.1.10:50512
+Socket tujuan = 93.184.216.34:443</pre></div>
+
+  <h2>8. Tutorial Praktik</h2>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre># Lihat koneksi aktif &amp; port yang listening
+ss -tulnp          # Linux
+netstat -ano       # Windows
+
+# Test apakah port terbuka (ganti 8.8.8.8 &amp; 53)
+nc -zv 8.8.8.8 53          # Linux/Mac (netcat)
+Test-NetConnection 8.8.8.8 -Port 53   # Windows PowerShell
+
+# Lihat detail koneksi HTTP (curl verbose)
+curl -v http://example.com</pre></div>
+  <div class="output-block">$ nc -zv 8.8.8.8 53
+Connection to 8.8.8.8 53 port [tcp/domain] succeeded!</div>
+
+  <h2>9. Mekanisme Reliabilitas TCP (Mendalam)</h2>
+  <p>Kenapa TCP "andal" sedangkan UDP tidak? Karena TCP punya <strong>empat mekanisme</strong> yang bekerja bersama:</p>
+  <table class="net-table">
+    <tr><th>Mekanisme</th><th>Cara Kerja</th><th>Akibat Jika Tidak Ada</th></tr>
+    <tr><td>Sequence &amp; ACK number</td><td>Setiap byte diberi nomor urut, penerima konfirmasi</td><td>Data bisa hilang tanpa ketahuan</td></tr>
+    <tr><td>Retransmission</td><td>Jika ACK tak datang, kirim ulang</td><td>Data hilang permanen</td></tr>
+    <tr><td>Flow control (window)</td><td>Batasi data sebelum menunggu ACK</td><td>Penerima "tenggelam" (overflow)</td></tr>
+    <tr><td>Checksum</td><td>Deteksi data rusak dalam transit</td><td>Data korup tak terdeteksi</td></tr>
+  </table>
+
+  <h3>Contoh Nyata: Retransmission</h3>
+  <div class="diagram-box">
+    <div class="diagram-label">Pengirim kirim 3 segmen, segmen ke-2 hilang</div>
+    <pre>Pengirim          Penerima
+  |--- segmen 1 (seq=0) ---&gt;|  ACK 1
+  |--- segmen 2 (seq=1) ---X|  (hilang!)
+  |--- segmen 3 (seq=2) ---&gt;|  (diterima, tapi tunggu segmen 2)
+  |         &lt;--- ACK 1 ------|  "aku masih butuh seq 1"
+  |--- segmen 2 lagi -------&gt;|  ACK 3 (semua diterima)</pre>
+  </div>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Kenapa Ini Penting untuk Security</div>
+    <p>Paham sequence/ACK membuatmu bisa menganalisis serangan seperti <strong>TCP hijacking</strong> (menebak sequence number untuk menyusup ke koneksi) dan <strong>RST injection</strong> (mengirim RST palsu untuk memutus koneksi orang lain). Fondasi transport layer adalah fondasi network defense.</p>
+  </div>
+
+  <h2>10. TCP Flags dalam Serangan</h2>
+  <p>Kombinasi flag TCP adalah "bahasa" yang bisa dimanfaatkan penyerang:</p>
+  <table class="spec-table">
+    <tr><th>Pola Flag</th><th>Serangan</th><th>Cara Kerja</th></tr>
+    <tr><td>Banyak SYN tanpa penyelesaian</td><td class="no">SYN Flood (DoS)</td><td>Membanjiri server dengan request koneksi setengah jadi</td></tr>
+    <tr><td>SYN → lihat respon SYN-ACK/RST</td><td class="no">Port scanning</td><td>Bedakan port terbuka (SYN-ACK) vs tertutup (RST)</td></tr>
+    <tr><td>RST palsu</td><td class="no">Connection reset</td><td>Memutuskan koneksi pihak lain secara paksa</td></tr>
+    <tr><td>FIN tanpa SYN</td><td class="no">Stealth scan (evasion)</td><td>Lolos filter sederhana yang hanya cek SYN</td></tr>
+  </table>
+  <div class="info-box warning">
+    <div class="info-box-title">⚠️ Defendernya: Wireshark &amp; IDS</div>
+    <p>Serangan di atas terlihat jelas di Wireshark (misal ribuan paket SYN dari satu IP). Tim blue team &amp; IDS (Modul 16) memantau pola flag ini untuk mendeteksi serangan sejak dini.</p>
+  </div>
+
+  <h2>11. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>RFC 793</strong> — TCP. <code class="inline">https://www.rfc-editor.org/rfc/rfc793</code></li>
+    <li><strong>RFC 768</strong> — UDP. <code class="inline">https://www.rfc-editor.org/rfc/rfc768</code></li>
+    <li><strong>IANA Service Name &amp; Port Registry</strong> — daftar resmi port. <code class="inline">https://www.iana.org/assignments/service-names-port-numbers/</code></li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="04-tcp-udp-port" id="quiz04">
+    <h3>📝 Kuis Modul 4</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Urutan yang BENAR pada TCP 3-way handshake adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> SYN → ACK → FIN</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> SYN → SYN-ACK → ACK</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> ACK → SYN → SYN-ACK</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> SYN → RST → ACK</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Protokol yang bersifat connectionless dan cepat adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> TCP</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> UDP</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> IP</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> ICMP</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Port standar untuk HTTPS adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> 80</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> 22</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> 443</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> 53</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. Flag TCP yang dipakai untuk memutus koneksi secara paksa adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> SYN</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> ACK</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> PSH</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> RST</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Rentang port "well-known" adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> 0 – 1023</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> 1024 – 49151</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> 49152 – 65535</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> 1 – 65535</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="03-ip-subnetting.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">IP Addressing &amp; Subnetting</span></a>
+    <a href="05-dns-dhcp-arp.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">DNS, DHCP &amp; ARP</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 4. Lanjut ke Modul 5 untuk DNS, DHCP, &amp; ARP.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz04', ['b', 'b', 'c', 'd', 'a']);
+  initCompleteButton('04-tcp-udp-port');
+</script>
+</body>
+</html>

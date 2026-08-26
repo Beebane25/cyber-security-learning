@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 9: Linux CLI &amp; Bash Scripting — CyberSec Academy</title>
+  <meta name="description" content="Modul 9: Command line lanjutan (grep, awk, sed, find), pipeline & redirection, dan scripting otomasi dengan Bash." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⌨️</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand">
+    <span class="logo">🛡️</span>
+    <span>CyberSec Academy</span>
+  </a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 9 · ⌨️</div>
+  <h1>Linux CLI &amp; Bash Scripting</h1>
+  <p class="mh-desc">Kuasai command line lanjutan (grep, awk, sed, find), pipeline &amp; redirection, serta scripting otomasi dengan Bash. Otomasi adalah pengali kekuatan seorang security engineer.</p>
+</header>
+
+<div class="module-content">
+
+  <h2>1. Kenapa CLI Lebih Kuat dari GUI</h2>
+  <p>GUI bagus untuk tugas sekali. Tapi di dunia security, kamu sering harus mengulang tugas, memproses ribuan baris log, dan mengotomasi alur kerja. CLI memungkinkan <strong>kombinasi perintah</strong>, <strong>pengulangan</strong>, dan <strong>scripting</strong> — sesuatu yang mustahil di GUI.</p>
+
+  <h2>2. Pipeline &amp; Redirection</h2>
+  <p>Super-power terbesar shell adalah menghubungkan output satu perintah ke input perintah lain.</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre># Pipeline (|): alirkan output ke perintah berikutnya
+cat log.txt | grep "error"
+
+# Redirection: arahkan output ke file
+ls -la > daftar.txt      # tulis (timpa)
+echo "baris" >> log.txt  # tambah (append)
+grep "x" < file.txt      # baca dari file
+
+# Error ke file terpisah
+perintah 2> error.txt
+perintah > semua.txt 2>&1   # gabung stdout+stderr
+
+# Buang output (ke /dev/null)
+perintah > /dev/null 2>&1
+
+# Rantai perintah
+cmd1 && cmd2    # cmd2 jalan jika cmd1 sukses
+cmd1 || cmd2    # cmd2 jalan jika cmd1 gagal</pre></div>
+
+  <h2>3. Pemrosesan Teks (Wajib untuk Analisis Log)</h2>
+  <table class="net-table">
+    <tr><th>Perintah</th><th>Fungsi</th><th>Contoh</th></tr>
+    <tr><td><code class="inline">grep</code></td><td>Cari teks/pattern</td><td><code class="inline">grep -i "failed" log</code></td></tr>
+    <tr><td><code class="inline">awk</code></td><td>Proses per-kolom</td><td><code class="inline">awk '{print $1}' file</code></td></tr>
+    <tr><td><code class="inline">sed</code></td><td>Ganti/edit teks</td><td><code class="inline">sed 's/a/b/g' file</code></td></tr>
+    <tr><td><code class="inline">cut</code></td><td>Ambil kolom berdasarkan delimiter</td><td><code class="inline">cut -d: -f1</code></td></tr>
+    <tr><td><code class="inline">sort</code> / <code class="inline">uniq</code></td><td>Urutkan / hapus duplikat</td><td><code class="inline">sort | uniq -c</code></td></tr>
+    <tr><td><code class="inline">wc</code></td><td>Hitung baris/kata/byte</td><td><code class="inline">wc -l file</code></td></tr>
+    <tr><td><code class="inline">head</code> / <code class="inline">tail</code></td><td>Awal/akhir file</td><td><code class="inline">tail -f log</code></td></tr>
+  </table>
+
+  <h4>Contoh nyata: analisis IP terbanyak di log</h4>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre># Ambil 10 alamat IP paling sering muncul di access log web
+cat access.log | awk '{print $1}' | sort | uniq -c | sort -rn | head -10</pre></div>
+  <div class="output-block">   4521 203.0.113.7
+    312 198.51.100.23
+     89 192.168.1.10
+    ...</div>
+
+  <h2>4. File &amp; Proses Lanjutan</h2>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre># find: cari file
+find / -name "*.conf" 2>/dev/null     # semua file .conf
+find / -perm -4000 2>/dev/null        # file SUID (penting untuk PrivEsc!)
+find / -type f -size +100M 2>/dev/null
+
+# xargs: jalankan perintah pada hasil find/grep
+find . -name "*.log" | xargs grep "error"
+
+# cron: tugas terjadwal (penting cek saat PrivEsc)
+crontab -l
+ls -la /etc/cron*</pre></div>
+
+  <h2>5. Bash Scripting</h2>
+  <p>Script = kumpulan perintah dalam satu file yang bisa dijalankan berulang.</p>
+
+  <h4>Struktur Dasar</h4>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre>#!/bin/bash
+# Script: halo.sh
+NAMA="Dunia"                 # variabel (tanpa spasi di =)
+echo "Halo, $NAMA!"          # pakai $ untuk akses variabel
+
+# argumen posisi
+echo "Argumen 1: $1"
+echo "Semua argumen: $@"
+
+# if/else
+if [ "$1" == "admin" ]; then
+  echo "Login sebagai admin"
+else
+  echo "User biasa"
+fi
+
+# loop for
+for i in 1 2 3 4 5; do
+  echo "Loop ke-$i"
+done
+
+# loop while
+N=1
+while [ $N -le 3 ]; do
+  echo "N=$N"
+  N=$((N+1))
+done
+
+# fungsi
+sapa() {
+  echo "Hi, $1"
+}
+sapa "Budi"
+
+# exit code (0=sukses, bukan 0=gagal)
+exit 0</pre></div>
+
+  <h4>Contoh: port scanner sederhana</h4>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — scan.sh</span><button class="code-copy">📋 Copy</button></div><pre>#!/bin/bash
+# Pemakaian: ./scan.sh 192.168.1.1
+HOST=$1
+for port in $(seq 1 1000); do
+  (echo >/dev/tcp/$HOST/$port) 2>/dev/null && \
+    echo "Port $port TERBUKA"
+done</pre></div>
+  <div class="info-box warning">
+    <div class="info-box-title">⚠️ Scan hanya di target milik sendiri</div>
+    <p>Script di atas hanya ilustrasi. Men-scan jaringan/target yang bukan milikmu tanpa izin adalah ilegal. Praktik hanya ke mesin sendiri atau scanme.nmap.org.</p>
+  </div>
+
+  <h4>Contoh: parsing log otomatis</h4>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — logparse.sh</span><button class="code-copy">📋 Copy</button></div><pre>#!/bin/bash
+# Ringkas access log: cetak IP unik + jumlah request-nya
+LOG=${1:-access.log}
+echo "Top IP di $LOG:"
+awk '{print $1}' "$LOG" | sort | uniq -c | sort -rn | head -10</pre></div>
+
+  <h2>6. Tutorial Praktik</h2>
+  <ol>
+    <li>Buat file log dummy: <code class="inline">seq 1 50 &gt; angka.txt</code>.</li>
+    <li>Latihan pipeline: <code class="inline">cat angka.txt | sort -rn | head -5</code>.</li>
+    <li>Buat script <code class="inline">halo.sh</code> dari contoh di atas, jalankan dengan <code class="inline">bash halo.sh admin</code>.</li>
+    <li>Buat bisa dieksekusi: <code class="inline">chmod +x halo.sh</code> lalu <code class="inline">./halo.sh budi</code>.</li>
+  </ol>
+
+  <h2>7. Regex Dasar untuk Analisis Log</h2>
+  <p>Kekuatan sejati grep/sed/awk muncul saat digabung dengan <strong>regex (regular expression)</strong> — pola pencocokan teks yang fleksibel.</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash — regex umum</span><button class="code-copy">📋 Copy</button></div><pre>grep "^error" log.txt        # baris yang DIAWALI "error"
+grep "error$" log.txt        # baris yang DIAKHIRI "error"
+grep -E "[0-9]{1,3}\." log   # pola IP (angka + titik)
+grep -E "404|500" access.log # status error web (404 ATAU 500)
+grep -iE "failed|denied" auth.log   # login gagal/ditolak (case-insensitive)</pre></div>
+  <p>Simbol regex yang wajib tahu:</p>
+  <table class="net-table">
+    <tr><th>Simbol</th><th>Arti</th><th>Contoh</th></tr>
+    <tr><td><code class="inline">^</code></td><td>Awal baris</td><td><code class="inline">^error</code></td></tr>
+    <tr><td><code class="inline">$</code></td><td>Akhir baris</td><td><code class="inline">done$</code></td></tr>
+    <tr><td><code class="inline">.</code></td><td>Satu karakter apa pun</td><td><code class="inline">a.c</code></td></tr>
+    <tr><td><code class="inline">[abc]</code></td><td>Salah satu dari a/b/c</td><td><code class="inline">[0-9]</code></td></tr>
+    <tr><td><code class="inline">*</code></td><td>Nol atau lebih (dari sebelumnya)</td><td><code class="inline">ab*</code></td></tr>
+    <tr><td><code class="inline">|</code></td><td>Atau (OR)</td><td><code class="inline">404|500</code></td></tr>
+  </table>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Kenapa Regex Penting untuk Security</div>
+    <p>Analisis log, deteksi IOC, parsing output tools, menulis rule IDS/YARA — semuanya memakai regex. Contoh nyata: mencari IP yang gagal login berkali-kali di auth.log untuk mendeteksi brute force. Ini skill yang dipakai setiap hari oleh SOC analyst.</p>
+  </div>
+
+  <h2>8. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>GNU Bash Manual</strong> — <code class="inline">https://www.gnu.org/software/bash/manual/</code></li>
+    <li><strong>TLDP Bash Guide</strong> — <code class="inline">https://tldp.org</code></li>
+    <li><strong>man pages</strong> — <code class="inline">man grep</code>, <code class="inline">man awk</code>, <code class="inline">man sed</code>.</li>
+    <li><strong>Explainshell</strong> — jelaskan perintah. <code class="inline">https://explainshell.com</code></li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="09-linux-cli-bash" id="quiz09">
+    <h3>📝 Kuis Modul 9</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Simbol untuk mengalirkan output satu perintah ke perintah berikutnya adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> &amp;</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> &gt;</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> |</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> ;</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Perintah untuk mencari pola teks dalam file adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> grep</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> sort</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> wc</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> echo</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Perintah untuk mencetak kolom ke-1 dari setiap baris adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> sed 's/1//'</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> awk '{print $1}'</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> cut -c1</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> head -1</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. Baris pertama pada script Bash yang benar adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> //bin/bash</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> #!/bin/bash</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> start bash</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> import bash</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Perintah untuk mencari file dengan permission SUID (penting untuk PrivEsc) adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> find / -name "*.txt"</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> find / -perm -4000</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> find / -type d</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> grep -r SUID /</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="08-linux-fundamentals.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Linux Fundamentals</span></a>
+    <a href="10-windows-ad.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Windows &amp; Active Directory</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 9. Lanjut ke Modul 10 untuk Windows &amp; Active Directory.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz09', ['c', 'a', 'b', 'b', 'b']);
+  initCompleteButton('09-linux-cli-bash');
+</script>
+</body>
+</html>

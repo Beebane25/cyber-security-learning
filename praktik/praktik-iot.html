@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IoT Security — Praktik — CyberSec Academy</title>
+  <meta name="description" content="Lab IoT Security: MQTT, ESP32, analisis firmware, default credential, dan SDR — dari pemula sampai profesional." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="index.html" class="active">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">PRAKTIK · KATEGORI 11 · 📡</div>
+  <h1>IoT Security</h1>
+  <p class="mh-desc">Lab keamanan perangkat terhubung: MQTT, ESP32, analisis firmware, default credential, dan SDR — dari pemula sampai profesional.</p>
+</header>
+
+<div class="module-content">
+
+  <div class="info-box danger">
+    <div class="info-box-title">🚨 Hanya di perangkat milik sendiri</div>
+    <p>Semua lab memakai broker MQTT, firmware, atau perangkat milikmu sendiri. Jangan pernah menyusup ke perangkat IoT orang lain.</p>
+  </div>
+
+  <h2 style="color:var(--cyan);">📚 Teori &amp; Konsep Dasar</h2>
+  <p><strong>IoT (Internet of Things)</strong> = perangkat fisik yang terhubung internet (sensor, kamera, smart lock). Keamanannya lemah karena:</p>
+  <ul>
+    <li><strong>Default credential</strong> — password bawaan pabrik tak diganti (sumber botnet Mirai).</li>
+    <li><strong>Komunikasi plaintext</strong> — MQTT/HTTP tanpa TLS, mudah disadap.</li>
+    <li><strong>Firmware tak aman</strong> — menyimpan kredensial/key tanpa enkripsi.</li>
+    <li><strong>Tak bisa di-patch</strong> — banyak perangkat tak punya mekanisme update.</li>
+  </ul>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Model Publish/Subscribe MQTT</div>
+    <p>Perangkat <strong>publish</strong> data ke topik (misal <code class="inline">home/suhu</code>) lewat <strong>broker</strong> pusat; yang <strong>subscribe</strong> ke topik itu menerimanya. Tanpa autentikasi di broker, siapa pun bisa subscribe (mendengar semua data) atau publish (mengirim perintah palsu).</p>
+  </div>
+
+  <h2 style="color:var(--teal);">🌱 Level Pemula</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 1 — Setup Broker MQTT &amp; Publish/Subscribe</h3><span class="path-level level-pemula">Pemula</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Menjalankan broker MQTT lokal dan memahami model publish/subscribe — jantung komunikasi IoT.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Install broker Mosquitto: <code class="inline">sudo apt install mosquitto mosquitto-clients</code>.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Subscribe ke topik (terminal 1):</div></div>
+    <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre>mosquitto_sub -t "home/suhu" -v</pre></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Publish pesan (terminal 2):</div></div>
+    <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre>mosquitto_pub -t "home/suhu" -m "25.5"</pre></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Amati pesan muncul di subscriber — itulah alur data IoT.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu paham cara kerja MQTT (broker → topik → publish/subscribe).</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 2 — Scan &amp; Analisis Lalu Lintas IoT</h3><span class="path-level level-pemula">Pemula</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Melihat traffic MQTT/HTTP perangkat IoT dan memahami risikonya (plaintext).</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Jalankan broker MQTT (Lab 1) di mesinmu.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Buka Wireshark, filter <code class="inline">mqtt</code> atau <code class="inline">tcp.port==1883</code>.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Publish beberapa pesan, amati di Wireshark — isi pesan terlihat PLAIN (tanpa TLS).</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Follow TCP stream untuk lihat isi pesan lengkap (topik + payload).</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu melihat betapa "telanjangnya" MQTT tanpa TLS — dan kenapa enkripsi wajib.</p></div>
+  </div>
+
+  <h2 style="color:var(--gold);">🌿 Level Menengah</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 3 — MQTT Tanpa Autentikasi (Exploit)</h3><span class="path-level level-menengah">Menengah</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Membuktikan risiko broker MQTT tanpa autentikasi: siapa pun bisa subscribe &amp; publish.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Jalankan Mosquitto TANPA konfigurasi autentikasi (default-nya memang tanpa auth).</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Dari mesin lain di jaringan yang sama, subscribe ke semua topik: <code class="inline">mosquitto_sub -t "#" -v</code>.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Amati: kamu bisa mendengar SEMUA data — dan bisa publish perintah palsu ke topik kontrol.</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Perbaiki: tambahkan user/password di <code class="inline">/etc/mosquitto/mosquitto.conf</code> (allow_anonymous false), restart, coba lagi — kini ditolak.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu bisa mengeksploitasi DAN memperbaiki MQTT misconfig — memahami dua sisi.</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 4 — Default Credentials (Seperti Mirai)</h3><span class="path-level level-menengah">Menengah</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Memahami cara kerja botnet Mirai: memindai &amp; masuk lewat kredensial default.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Siapkan service Telnet/SSH di perangkat lab milikmu dengan password default (misal admin/admin).</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Scan: <code class="inline">nmap -p 23,2323 IP-target</code> untuk cari port Telnet terbuka.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Coba daftar kredensial default umum (root/12345, admin/admin, root/root) dengan Hydra.</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Jika berhasil masuk — itulah persis yang dilakukan Mirai secara massal.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu memahami mengapa mengganti default password adalah pertahanan #1 IoT.</p></div>
+  </div>
+
+  <h2 style="color:var(--accent);">🔥 Level Lanjut</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 5 — Analisis &amp; Ekstraksi Firmware (binwalk)</h3><span class="path-level level-lanjut">Lanjut</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Mengekstrak &amp; menganalisis firmware untuk menemukan rahasia tersimpan (kredensial, key, backdoor).</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Install binwalk: <code class="inline">sudo apt install binwalk</code>.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Unduh firmware latihan (misal router firmware dari situs vendor, atau sample CTF IoT).</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Analisis: <code class="inline">binwalk firmware.bin</code> → lihat filesystem di dalam.</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Ekstrak: <code class="inline">binwalk -Me firmware.bin</code> → masuk ke folder hasil.</div></div>
+    <div class="lab-step"><div class="ls-num">5</div><div>Cari rahasia: <code class="inline">grep -r "password\|key\|backdoor" hasil/</code> dan baca file konfigurasi.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu bisa membedah firmware dan menemukan kredensial/key tersembunyi.</p></div>
+  </div>
+
+  <h2 style="color:var(--purple);">👑 Level Profesional</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 6 — SDR: Sniffing Sinyal RF (RTL-SDR)</h3><span class="path-level level-profesional">Profesional</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Menangkap &amp; menganalisis sinyal radio perangkat IoT (key fob, sensor 433 MHz) dengan SDR.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Beli/unduh dongle RTL-SDR (murah, ±Rp150rb) atau HackRF.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Install tool: <code class="inline">sudo apt install gqrx-sdr rtl-sdr</code>.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Jalankan GQRX, tune ke frekuensi perangkat milikmu (misal 433.92 MHz).</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Tekan tombol key fob/sensor milikmu, amati sinyal muncul di waterfall.</div></div>
+    <div class="lab-step"><div class="ls-num">5</div><div>Rekam sinyal (gqrx atau rtl_sdr) lalu analisis/replay dengan Universal Radio Hacker (URH).</div></div>
+    <div class="info-box warning"><div class="info-box-title">⚠️ Legalitas</div><p>Hanya analisis perangkat MILIK SENDIRI. Mengirim (transmit) sinyal di frekuensi tertentu bisa melanggar regulasi radio setempat.</p></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu bisa menangkap &amp; menganalisis sinyal RF — puncak skill IoT security.</p></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="index.html"><span class="nav-dir">← Kembali</span><span class="nav-title">Semua Kategori</span></a>
+    <a href="praktik-setup.html" class="next"><span class="nav-dir">Ulangi dari awal →</span><span class="nav-title">Setup &amp; Lab Environment</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>📡 CyberSec Academy — Praktik Kategori 11. Hanya perangkat milik sendiri.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+</body>
+</html>

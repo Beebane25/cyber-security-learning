@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 3: IP Addressing &amp; Subnetting — CyberSec Academy</title>
+  <meta name="description" content="Modul 3: IPv4 & IPv6, kelas alamat, CIDR, subnet mask, network ID vs host ID, dan latihan subnetting langkah demi langkah." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📮</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand">
+    <span class="logo">🛡️</span>
+    <span>CyberSec Academy</span>
+  </a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 3 · 📮</div>
+  <h1>IP Addressing &amp; Subnetting</h1>
+  <p class="mh-desc">Kuasai alamat IPv4 &amp; IPv6, kelas alamat, CIDR, subnet mask, network ID vs host ID, serta latihan subnetting langkah demi langkah. Kemampuan subnetting adalah syarat mutlak untuk setiap pekerjaan di bidang jaringan &amp; keamanan.</p>
+</header>
+
+<div class="module-content">
+
+  <h2>1. Apa Itu IP Address?</h2>
+  <p><strong>IP address</strong> (Internet Protocol address) adalah alamat logis yang mengidentifikasi setiap perangkat di jaringan. Analoginya seperti <strong>alamat rumah</strong>: agar surat (paket data) sampai ke tujuan, alamatnya harus unik dan bisa dirutekan.</p>
+  <p>Ada dua versi utama:</p>
+  <ul>
+    <li><strong>IPv4</strong> — 32-bit, format 4 oktet angka desimal (contoh: <code class="inline">192.168.1.10</code>). Masih paling banyak dipakai.</li>
+    <li><strong>IPv6</strong> — 128-bit, format hexadesimal (contoh: <code class="inline">2001:db8::1</code>). Dibuat karena IPv4 mulai kehabisan alamat.</li>
+  </ul>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Siapa yang mengatur IP?</div>
+    <p>IANA (Internet Assigned Numbers Authority) mengelola seluruh blok alamat dunia, lalu mendelegasikannya ke <strong>RIR</strong> (Regional Internet Registry) seperti APNIC (Asia-Pasifik, termasuk Indonesia). ISP kemudian membeli blok dari RIR untuk dibagikan ke pelanggan.</p>
+  </div>
+
+  <h2>2. IPv4: Struktur &amp; Format</h2>
+  <p>IPv4 terdiri dari <strong>32 bit</strong>, dibagi 4 <strong>oktet</strong> (masing-masing 8 bit), ditulis dalam format <strong>dotted decimal</strong>. Tiap oktet bernilai 0–255.</p>
+
+  <div class="diagram-box">
+    <div class="diagram-label">Struktur IPv4 (32 bit = 4 oktet)</div>
+    <pre>11000000.10101000.00000001.00001010   &lt;- biner
+  192    .  168   .   1    .   10        &lt;- desimal
+
+Oktet 1        Oktet 2       Oktet 3      Oktet 4
+(8 bit)        (8 bit)       (8 bit)      (8 bit)</pre>
+  </div>
+
+  <p>Cara hitung nilai oktet (biner → desimal): setiap bit punya "bobot" pangkat dua.</p>
+  <div class="diagram-box">
+    <div class="diagram-label">Bobot bit dalam satu oktet</div>
+    <pre>128  64  32  16  8  4  2  1
+ 1    1   1   1  1  1  1  1  = 255 (semua nyala)
+
+Contoh: 11000000 = 128 + 64 = 192</pre>
+  </div>
+
+  <h2>3. Kelas IP (A, B, C, D, E)</h2>
+  <table class="net-table">
+    <tr><th>Kelas</th><th>Rentang Oktet 1</th><th>Default Mask</th><th>Jumlah Host Maks.</th><th>Kegunaan</th></tr>
+    <tr><td>A</td><td>1 – 126</td><td>/8 (255.0.0.0)</td><td>±16 juta</td><td>Jaringan sangat besar</td></tr>
+    <tr><td>B</td><td>128 – 191</td><td>/16 (255.255.0.0)</td><td>±65 ribu</td><td>Organisasi besar</td></tr>
+    <tr><td>C</td><td>192 – 223</td><td>/24 (255.255.255.0)</td><td>254</td><td>Jaringan kecil (umum di LAN)</td></tr>
+    <tr><td>D</td><td>224 – 239</td><td>—</td><td>—</td><td>Multicast</td></tr>
+    <tr><td>E</td><td>240 – 255</td><td>—</td><td>—</td><td>Riset / cadangan</td></tr>
+  </table>
+  <div class="info-box warning">
+    <div class="info-box-title">⚠️ 127 Kemana?</div>
+    <p>Rentang <code class="inline">127.0.0.0/8</code> khusus untuk <strong>loopback</strong> — alamat untuk "diri sendiri". <code class="inline">127.0.0.1</code> selalu mengarah ke perangkat lokal kamu (localhost), dipakai untuk testing.</p>
+  </div>
+
+  <h2>4. Public vs Private IP</h2>
+  <p>Tidak semua alamat "dipakai" di internet publik. Ada blok <strong>private</strong> yang hanya berlaku di jaringan lokal (LAN), dirumuskan di <strong>RFC 1918</strong>. Perangkat di rumah/kantor memakai IP private, lalu "diterjemahkan" oleh router (NAT) ke IP public saat keluar internet.</p>
+  <table class="net-table">
+    <tr><th>Rentang Private</th><th>CIDR</th><th>Kelas</th></tr>
+    <tr><td>10.0.0.0 – 10.255.255.255</td><td>10.0.0.0/8</td><td>A</td></tr>
+    <tr><td>172.16.0.0 – 172.31.255.255</td><td>172.16.0.0/12</td><td>B</td></tr>
+    <tr><td>192.168.0.0 – 192.168.255.255</td><td>192.168.0.0/16</td><td>C</td></tr>
+  </table>
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Kenapa Ini Penting untuk Security</div>
+    <p>Saat melihat traffic aneh dari <code class="inline">192.168.x.x</code> atau <code class="inline">10.x.x.x</code>, itu berasal dari jaringan LOKAL (bukan internet). Sebaliknya, IP public yang mencurigakan bisa berasal dari luar. Kemampuan membedakan ini krusial dalam analisis log &amp; forensik.</p>
+  </div>
+
+  <h2>5. Subnet Mask &amp; CIDR</h2>
+  <p><strong>Subnet mask</strong> menentukan bagian alamat yang menjadi <strong>network ID</strong> (identitas jaringan) dan <strong>host ID</strong> (identitas perangkat). <strong>CIDR</strong> (Classless Inter-Domain Routing) menulis mask dengan notasi "/prefix", yaitu jumlah bit 1 pada mask.</p>
+
+  <table class="spec-table">
+    <tr><th>CIDR</th><th>Subnet Mask</th><th>Jumlah Host</th><th>Contoh Jaringan</th></tr>
+    <tr><td>/8</td><td>255.0.0.0</td><td>16,777,214</td><td>10.0.0.0</td></tr>
+    <tr><td>/16</td><td>255.255.0.0</td><td>65,534</td><td>172.16.0.0</td></tr>
+    <tr><td>/24</td><td>255.255.255.0</td><td>254</td><td>192.168.1.0</td></tr>
+    <tr><td>/25</td><td>255.255.255.128</td><td>126</td><td>192.168.1.0 &amp; .128</td></tr>
+    <tr><td>/26</td><td>255.255.255.192</td><td>62</td><td>4 subnet dari /24</td></tr>
+    <tr><td>/28</td><td>255.255.255.240</td><td>14</td><td>subnet kecil</td></tr>
+    <tr><td>/30</td><td>255.255.255.252</td><td>2</td><td>point-to-point (WAN)</td></tr>
+  </table>
+
+  <h2>6. Network ID vs Host ID vs Broadcast</h2>
+  <p>Dalam satu jaringan, ada dua alamat spesial (tidak bisa dipakai host):</p>
+  <ul>
+    <li><strong>Network ID</strong> — alamat pertama, identitas jaringan itu sendiri.</li>
+    <li><strong>Broadcast</strong> — alamat terakhir, untuk mengirim ke SEMUA host sekaligus.</li>
+  </ul>
+  <p>Sisanya (di antara keduanya) adalah alamat yang bisa dipakai perangkat (host). Inilah asal rumus <strong>2ⁿ − 2</strong>.</p>
+
+  <h2>7. Latihan Subnetting Lengkap (Step-by-Step)</h2>
+  <p>Rumus dasar yang wajib dihafal:</p>
+  <div class="info-box tip">
+    <div class="info-box-title">📐 Rumus Subnetting</div>
+    <p><strong>Jumlah host per subnet</strong> = 2<sup>h</sup> − 2 (h = bit host, yaitu 32 − prefix).<br />
+    <strong>Jumlah subnet</strong> = 2<sup>s</sup> (s = bit yang dipinjam dari bit host).</p>
+  </div>
+
+  <h4>Contoh 1: /24 (192.168.1.0/24)</h4>
+  <div class="code-block"><div class="code-header"><span class="code-lang">penyelesaian</span><button class="code-copy">📋 Copy</button></div><pre>Prefix = /24 → bit host h = 32 - 24 = 8
+Jumlah host = 2^8 - 2 = 254
+
+Network ID   : 192.168.1.0
+Host pertama : 192.168.1.1
+Host terakhir: 192.168.1.254
+Broadcast    : 192.168.1.255</pre></div>
+
+  <h4>Contoh 2: /26 (192.168.1.0/26)</h4>
+  <div class="code-block"><div class="code-header"><span class="code-lang">penyelesaian</span><button class="code-copy">📋 Copy</button></div><pre>/26 = mask 255.255.255.192 (2 bit host dipinjam)
+h = 32 - 26 = 6 → host/subnet = 2^6 - 2 = 62
+s = 26 - 24 = 2 → jumlah subnet = 2^2 = 4
+
+Subnet 1: 192.168.1.0   – 192.168.1.63   (broadcast .63)
+Subnet 2: 192.168.1.64  – 192.168.1.127  (broadcast .127)
+Subnet 3: 192.168.1.128 – 192.168.1.191  (broadcast .191)
+Subnet 4: 192.168.1.192 – 192.168.1.255  (broadcast .255)</pre></div>
+
+  <h4>Contoh 3: /30 (untuk link point-to-point)</h4>
+  <div class="code-block"><div class="code-header"><span class="code-lang">penyelesaian</span><button class="code-copy">📋 Copy</button></div><pre>h = 32 - 30 = 2 → host = 2^2 - 2 = 2 (cocok untuk 2 router)
+
+192.168.10.0/30 :
+  Network   : 192.168.10.0
+  Host      : 192.168.10.1  dan  192.168.10.2
+  Broadcast : 192.168.10.3</pre></div>
+
+  <div class="info-box info">
+    <div class="info-box-title">📝 Soal Latihan Mandiri</div>
+    <p>Hitung untuk jaringan <code class="inline">10.0.0.0/28</code>: (1) subnet mask-nya, (2) jumlah host per subnet, (3) jumlah subnet, (4) network ID &amp; broadcast subnet pertama.</p>
+  </div>
+
+  <h2>8. IPv6 (Ringkas)</h2>
+  <p>IPv6 memakai <strong>128 bit</strong> (16-bit per grup, 8 grup heksadesimal) sehingga bisa menampung jumlah alamat yang nyaris tak terbatas — solusi atas habisnya IPv4.</p>
+  <ul>
+    <li>Format: <code class="inline">2001:0db8:0000:0000:0000:0000:0000:0001</code></li>
+    <li><strong>Shortening</strong>: grup nol berurutan bisa diganti <code class="inline">::</code> → <code class="inline">2001:db8::1</code></li>
+    <li>Loopback IPv6: <code class="inline">::1</code></li>
+    <li>Private IPv6 (equivalent RFC1918): <code class="inline">fc00::/7</code> (unique local)</li>
+  </ul>
+
+  <h2>9. Special Addresses</h2>
+  <table class="net-table">
+    <tr><th>Alamat</th><th>Nama</th><th>Fungsi</th></tr>
+    <tr><td>127.0.0.1</td><td>Loopback</td><td>Diri sendiri (localhost)</td></tr>
+    <tr><td>0.0.0.0</td><td>Unspecified</td><td>"Semua interface" / belum ada alamat</td></tr>
+    <tr><td>255.255.255.255</td><td>Limited broadcast</td><td>Broadcast ke jaringan lokal</td></tr>
+    <tr><td>169.254.x.x</td><td>APIPA / link-local</td><td>Otomatis saat DHCP gagal</td></tr>
+  </table>
+
+  <h2>10. Tutorial Praktik</h2>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre># Windows: lihat IP, mask, &amp; gateway
+ipconfig /all
+
+# Linux/Mac: lihat IP
+ip addr show        # atau ifconfig
+
+# Uji konektivitas ke IP lokal (loopback)
+ping 127.0.0.1
+
+# Uji konektivitas ke gateway
+ping 192.168.1.1</pre></div>
+
+  <h2>11. Matematika Biner untuk Subnetting (Mendalam)</h2>
+  <p>Subnetting pada dasarnya adalah <strong>operasi biner</strong>. Kalau kamu paham ini, kamu tidak akan pernah "menghafal" tabel subnet — kamu bisa <em>menghitungnya</em> dari prinsip dasar.</p>
+
+  <h3>Konsep Dasar: Bit Host vs Bit Network</h3>
+  <p>Sebuah alamat IPv4 punya 32 bit. Subnet mask menentukan berapa bit untuk <strong>network</strong> (angka 1) dan berapa untuk <strong>host</strong> (angka 0).</p>
+  <div class="diagram-box">
+    <div class="diagram-label">/26 = 26 bit network + 6 bit host</div>
+    <pre>11111111.11111111.11111111.11000000
+└──── 26 bit network ────┘└─ 6 host ─┘
+255    .255    .255    .192</pre>
+  </div>
+  <p>Rumus kunci:</p>
+  <ul>
+    <li><strong>Jumlah host per subnet</strong> = 2<sup>bit_host</sup> − 2 (dikurangi network ID &amp; broadcast).</li>
+    <li><strong>Jumlah subnet</strong> = 2<sup>bit_dipinjam</sup> (bit yang "dipindah" dari host ke network).</li>
+  </ul>
+
+  <h3>Mengubah Prefix → Subnet Mask (tanpa tabel)</h3>
+  <div class="code-block"><div class="code-header"><span class="code-lang">langkah</span><button class="code-copy">📋 Copy</button></div><pre>Contoh /27 (bit host = 32 - 27 = 5, berada di oktet 4):
+
+Oktet 4 = 11100000  (3 bit network + 5 bit host)
+Bobot    = 128 + 64 + 32 = 224
+
+Jadi /27 = 255.255.255.224</pre></div>
+
+  <h2>12. Metode Cepat: Magic Number</h2>
+  <p>Untuk menghitung rentang subnet dengan cepat, gunakan <strong>"magic number"</strong> — nilai desimal dari bit host paling rendah pada oktet yang berubah.</p>
+  <div class="flow-container">
+    <div class="flow-title">Metode Magic Number (untuk /26)</div>
+    <div class="flow-steps">
+      <div class="flow-step"><div class="flow-step-num">1</div><div class="flow-step-content"><h4>Cari magic number</h4><p>256 − nilai oktet mask terakhir = 256 − 192 = <strong>64</strong>.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">2</div><div class="flow-step-content"><h4>Lompati kelipatan 64</h4><p>Subnet dimulai di 0, 64, 128, 192.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">3</div><div class="flow-step-content"><h4>Broadcast = berikutnya − 1</h4><p>Subnet 0 → broadcast 63; subnet 64 → broadcast 127; dst.</p></div></div>
+    </div>
+  </div>
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Rumus Magic Number</div>
+    <p><strong>Magic number = 256 − nilai oktet mask terakhir (yang bukan 0 atau 255)</strong>. Untuk /27: 256 − 224 = 32 → subnet tiap kelipatan 32. Untuk /28: 256 − 240 = 16 → tiap kelipatan 16. Sekali kamu hafal trik ini, subnetting jadi hitungan detik.</p>
+  </div>
+
+  <h2>13. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>RFC 791</strong> — Internet Protocol (IPv4). <code class="inline">https://www.rfc-editor.org/rfc/rfc791</code></li>
+    <li><strong>RFC 1918</strong> — private address. <code class="inline">https://www.rfc-editor.org/rfc/rfc1918</code></li>
+    <li><strong>RFC 4291</strong> — IPv6 addressing. <code class="inline">https://www.rfc-editor.org/rfc/rfc4291</code></li>
+    <li><strong>APTIS / subnetting practice</strong> — cari "subnetting practice" di Google untuk latihan soal.</li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="03-ip-subnetting" id="quiz03">
+    <h3>📝 Kuis Modul 3</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Rentang alamat private kelas C (RFC 1918) adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> 10.0.0.0 – 10.255.255.255</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> 172.16.0.0 – 172.31.255.255</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> 192.168.0.0 – 192.168.255.255</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> 224.0.0.0 – 239.255.255.255</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Jumlah host yang bisa dipakai di jaringan /24 adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> 256</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> 254</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> 128</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> 512</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Alamat 127.0.0.1 adalah alamat…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> Broadcast</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> Multicast</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> Loopback</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> APIPA</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. Subnet mask untuk CIDR /26 adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> 255.255.255.128</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> 255.255.255.192</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> 255.255.255.0</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> 255.255.0.0</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Berapa bit total pada alamat IPv6?</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> 32 bit</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> 64 bit</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> 128 bit</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> 256 bit</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="02-osi-tcpip.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Model OSI &amp; TCP/IP</span></a>
+    <a href="04-tcp-udp-port.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">TCP, UDP &amp; Port</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 3. Lanjut ke Modul 4 untuk memahami TCP &amp; UDP.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz03', ['c', 'b', 'c', 'b', 'c']);
+  initCompleteButton('03-ip-subnetting');
+</script>
+</body>
+</html>

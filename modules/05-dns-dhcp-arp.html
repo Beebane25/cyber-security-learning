@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 5: DNS, DHCP &amp; ARP — CyberSec Academy</title>
+  <meta name="description" content="Modul 5: Cara nama domain diterjemahkan (DNS), alamat IP dibagikan otomatis (DHCP), dan MAC address ditemukan (ARP)." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand">
+    <span class="logo">🛡️</span>
+    <span>CyberSec Academy</span>
+  </a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 5 · 🗺️</div>
+  <h1>DNS, DHCP &amp; ARP</h1>
+  <p class="mh-desc">Pahami cara nama domain diterjemahkan menjadi IP (DNS), alamat IP dibagikan otomatis (DHCP), dan MAC address ditemukan (ARP). Ketiganya bekerja bersama setiap kali kamu membuka sebuah website.</p>
+</header>
+
+<div class="module-content">
+
+  <h2>1. Tiga Protokol Pendukung Jaringan</h2>
+  <p>Manusia mengingat nama (<code class="inline">google.com</code>), tapi jaringan bekerja dengan angka (IP). Tiga protokol ini menjembatani celah itu dan mempermudah hidup kita:</p>
+  <ul>
+    <li><strong>DNS</strong> — menerjemahkan <em>nama domain → IP address</em>.</li>
+    <li><strong>DHCP</strong> — membagikan <em>IP address secara otomatis</em> ke perangkat.</li>
+    <li><strong>ARP</strong> — menemukan <em>MAC address dari IP address</em> di jaringan lokal.</li>
+  </ul>
+
+  <h2>2. DNS: Buku Telepon Internet</h2>
+  <p><strong>DNS</strong> (Domain Name System) ibarat buku telepon internet: kamu mengetik nama, sistem mengembalikan nomor (IP). Tanpa DNS, kamu harus menghafal IP setiap website.</p>
+
+  <h3>Hierarki DNS</h3>
+  <p>Struktur nama domain bersifat hierarkis, dibaca dari kanan ke kiri:</p>
+  <div class="diagram-box">
+    <div class="diagram-label">Hierarki nama domain</div>
+    <pre>www . example . com .
+ |      |        |
+subdomain  domain  TLD (Top-Level Domain)
+                    |
+                    root (titik paling kanan, tersembunyi)
+
+TLD umum: .com .org .net .id .io .dev</pre>
+  </div>
+
+  <h3>Proses Resolusi DNS</h3>
+  <div class="flow-container">
+    <div class="flow-title">Bagaimana browser menemukan IP dari nama domain</div>
+    <div class="flow-steps">
+      <div class="flow-step"><div class="flow-step-num">1</div><div class="flow-step-content"><h4>Query ke Resolver Lokal</h4><p>Browser tanya DNS resolver (biasanya ISP) untuk google.com.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">2</div><div class="flow-step-content"><h4>Root Server</h4><p>Resolver tanya root server → diarahkan ke server .com.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">3</div><div class="flow-step-content"><h4>TLD Server (.com)</h4><p>Server .com menunjuk ke nameserver google.com.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">4</div><div class="flow-step-content"><h4>Authoritative Server</h4><p>Server google.com mengembalikan IP aktual (A record).</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">5</div><div class="flow-step-content"><h4>Koneksi</h4><p>Browser kini bisa konek ke IP tersebut.</p></div></div>
+    </div>
+  </div>
+
+  <h3>Jenis DNS Record</h3>
+  <table class="net-table">
+    <tr><th>Record</th><th>Fungsi</th></tr>
+    <tr><td>A</td><td>Nama → alamat IPv4</td></tr>
+    <tr><td>AAAA</td><td>Nama → alamat IPv6</td></tr>
+    <tr><td>CNAME</td><td>Alias nama → nama lain</td></tr>
+    <tr><td>MX</td><td>Server email untuk domain</td></tr>
+    <tr><td>NS</td><td>Nameserver yang mengelola domain</td></tr>
+    <tr><td>TXT</td><td>Data teks (SPF, verifikasi, dll)</td></tr>
+    <tr><td>PTR</td><td>Reverse: IP → nama (dipakai reverse DNS)</td></tr>
+  </table>
+
+  <h2>3. DHCP: Pembagian IP Otomatis</h2>
+  <p><strong>DHCP</strong> (Dynamic Host Configuration Protocol) otomatis memberikan IP address, subnet mask, gateway, dan DNS server ke perangkat yang baru terhubung. Tanpa DHCP, administrator harus mengatur IP tiap perangkat manual (static).</p>
+
+  <p>Proses perolehan IP disebut <strong>DORA</strong>:</p>
+  <div class="flow-container">
+    <div class="flow-title">Proses DHCP (DORA)</div>
+    <div class="flow-steps">
+      <div class="flow-step"><div class="flow-step-num">D</div><div class="flow-step-content"><h4>Discover</h4><p>Client broadcast: "Ada DHCP server di sini?"</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">O</div><div class="flow-step-content"><h4>Offer</h4><p>Server menawarkan IP + konfigurasi.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">R</div><div class="flow-step-content"><h4>Request</h4><p>Client meminta IP yang ditawarkan.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">A</div><div class="flow-step-content"><h4>Acknowledge</h4><p>Server konfirmasi, IP dipakai (dengan masa sewa / lease time).</p></div></div>
+    </div>
+  </div>
+
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Lease Time</div>
+    <p>IP dari DHCP punya <strong>masa sewa</strong> (misal 24 jam). Sebelum habis, client memperbarui (renew). Jika server tidak ada (DHCP gagal), Windows meng-assign sendiri IP <strong>APIPA</strong> (169.254.x.x) — tanda masalah jaringan.</p>
+  </div>
+
+  <h2>4. ARP: Mencari MAC dari IP</h2>
+  <p>Di jaringan lokal (LAN), pengiriman frame membutuhkan <strong>MAC address</strong> (layer 2), bukan cuma IP (layer 3). <strong>ARP</strong> (Address Resolution Protocol) menerjemahkan <em>IP → MAC</em>.</p>
+  <div class="flow-container">
+    <div class="flow-title">Cara kerja ARP</div>
+    <div class="flow-steps">
+      <div class="flow-step"><div class="flow-step-num">1</div><div class="flow-step-content"><h4>ARP Request (broadcast)</h4><p>"Siapa yang punya IP 192.168.1.1? Kirim MAC-mu ke aku."</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">2</div><div class="flow-step-content"><h4>ARP Reply (unicast)</h4><p>Pemilik IP 192.168.1.1 menjawab dengan MAC address-nya.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">3</div><div class="flow-step-content"><h4>Cache</h4><p>Pasangan IP-MAC disimpan di tabel ARP untuk dipakai lagi.</p></div></div>
+    </div>
+  </div>
+
+  <div class="info-box danger">
+    <div class="info-box-title">🚨 ARP Spoofing / Poisoning</div>
+    <p>ARP tidak punya mekanisme verifikasi. Penyerang bisa mengirim ARP reply PALSU yang mengklaim "IP gateway = MAC milik penyerang", sehingga semua traffic korban dialihkan ke penyerang (Man-in-the-Middle). Ini dasar serangan MITM di LAN — akan kamu pelajari lebih lanjut di modul offensive.</p>
+  </div>
+
+  <h2>5. Ketiganya Bekerja Bersama: Membuka Website</h2>
+  <ol>
+    <li>Perangkat minta IP via <strong>DHCP</strong> (kalau belum punya).</li>
+    <li>Browser ketik <code class="inline">google.com</code> → <strong>DNS</strong> menerjemahkannya ke IP.</li>
+    <li>Untuk mengirim ke gateway, dibutuhkan MAC gateway → <strong>ARP</strong> mencarinya.</li>
+    <li>Baru kemudian TCP connection + HTTP request dikirim.</li>
+  </ol>
+
+  <h2>6. Tutorial Praktik</h2>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre># DNS: cari IP dari nama domain
+nslookup google.com        # Windows/Linux
+dig google.com             # Linux (lebih detail)
+
+# DNS: lihat record jenis lain
+dig google.com MX          # server email
+dig google.com TXT         # record teks
+
+# DHCP: perbarui alamat (Windows)
+ipconfig /release
+ipconfig /renew
+
+# ARP: lihat tabel ARP
+arp -a          # Windows
+ip neigh        # Linux</pre></div>
+  <div class="output-block">$ nslookup google.com
+Server:  8.8.8.8
+Address: 8.8.8.8#53
+
+Non-authoritative answer:
+Name:    google.com
+Address: 142.250.70.14</div>
+
+  <h2>7. Resolusi DNS Mendalam: Recursive vs Iterative</h2>
+  <p>Sebelumnya kita lihat alur sederhananya. Sekarang bedakan dua cara query DNS bekerja:</p>
+  <table class="net-table">
+    <tr><th>Jenis Query</th><th>Siapa yang "Bekerja Keras"</th><th>Kapan Dipakai</th></tr>
+    <tr><td>Recursive</td><td>Resolver (ISP) menelusuri semua level sampai dapat jawaban</td><td>Client biasa → resolver</td></tr>
+    <tr><td>Iterative</td><td>Server memberi "petunjuk" ke server berikutnya, client menanyakan ulang</td><td>Resolver → root/TLD/authoritative</td></tr>
+  </table>
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Analogi Resolusi DNS</div>
+    <p><strong>Recursive</strong> = kamu minta teman mencari alamat, dia yang telepon ke sana-sini sampai ketemu, lalu memberimu jawaban lengkap. <strong>Iterative</strong> = tiap orang yang kamu tanya hanya berkata "coba tanya si X", lalu kamu sendiri yang menelpon X. Resolver melakukan recursive untukmu, dan melakukan iterative ke server-server lain.</p>
+  </div>
+  <p>Penting juga memahami <strong>DNS caching</strong>: resolver menyimpan jawaban sementara (TTL) agar tidak menanyakan ulang tiap detik. Ini mempercepat browsing, tapi juga jadi target <strong>DNS cache poisoning</strong>.</p>
+
+  <h2>8. Serangan pada DNS, DHCP &amp; ARP</h2>
+  <p>Ketiga protokol ini sering jadi target karena dirancang tanpa autentikasi kuat:</p>
+  <table class="spec-table">
+    <tr><th>Protokol</th><th>Serangan</th><th>Cara Kerja</th><th>Dampak</th></tr>
+    <tr><td>DNS</td><td class="no">Cache poisoning / spoofing</td><td>Jawaban palsu disuntikkan ke resolver</td><td>Korban diarahkan ke situs palsu</td></tr>
+    <tr><td>DHCP</td><td class="no">DHCP starvation / rogue DHCP</td><td>Server palsu bagi-bagi IP + gateway palsu</td><td>Traffic dialihkan ke penyerang</td></tr>
+    <tr><td>ARP</td><td class="no">ARP spoofing</td><td>Reply palsu mengklaim MAC gateway</td><td>MITM — sadap/modifikasi traffic</td></tr>
+  </table>
+  <div class="info-box warning">
+    <div class="info-box-title">⚠️ Pertahanannya</div>
+    <p>DNS: pakai DNSSEC + resolusi terenkripsi (DoH/DoT). DHCP: DHCP snooping di switch. ARP: ARP table statis / monitoring (arpwatch). Memahami serangannya membuatmu tahu pertahanan yang tepat.</p>
+  </div>
+
+  <h2>9. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>RFC 1035</strong> — DNS. <code class="inline">https://www.rfc-editor.org/rfc/rfc1035</code></li>
+    <li><strong>RFC 2131</strong> — DHCP. <code class="inline">https://www.rfc-editor.org/rfc/rfc2131</code></li>
+    <li><strong>RFC 826</strong> — ARP. <code class="inline">https://www.rfc-editor.org/rfc/rfc826</code></li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="05-dns-dhcp-arp" id="quiz05">
+    <h3>📝 Kuis Modul 5</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Protokol yang menerjemahkan nama domain menjadi IP address adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> DHCP</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> ARP</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> DNS</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> ICMP</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Urutan proses DHCP yang benar adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> Discover → Offer → Request → Acknowledge</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> Request → Offer → Discover → Acknowledge</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> Offer → Discover → Acknowledge → Request</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> Acknowledge → Request → Offer → Discover</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. DNS record yang memetakan nama ke alamat IPv4 adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> MX</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> CNAME</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> AAAA</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> A</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. ARP berfungsi untuk menemukan…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> Nama domain dari IP</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> MAC address dari IP address</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> IP address dari MAC address</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> Port dari layanan</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Serangan yang mengirim ARP reply palsu untuk mencegat traffic disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> DNS poisoning</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> ARP spoofing</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> DHCP flooding</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> TCP hijacking</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="04-tcp-udp-port.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">TCP, UDP &amp; Port</span></a>
+    <a href="06-routing-switching.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Routing &amp; Switching</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 5. Lanjut ke Modul 6 untuk Routing &amp; Switching.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz05', ['c', 'a', 'd', 'b', 'b']);
+  initCompleteButton('05-dns-dhcp-arp');
+</script>
+</body>
+</html>

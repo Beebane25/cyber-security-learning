@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Setup &amp; Lab Environment — Praktik — CyberSec Academy</title>
+  <meta name="description" content="Lab setup: VirtualBox, Kali Linux, WSL, Docker, dan homelab security." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="index.html" class="active">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">PRAKTIK · KATEGORI 1 · 🔧</div>
+  <h1>Setup &amp; Lab Environment</h1>
+  <p class="mh-desc">Fondasi semua praktik: membangun lingkungan lab yang aman dan terisolasi. Kerjakan dari level pemula ke lanjut.</p>
+</header>
+
+<div class="module-content">
+
+  <h2 style="color:var(--cyan);">📚 Teori &amp; Konsep Dasar</h2>
+  <p>Semua lab lain bergantung pada <strong>lingkungan yang terisolasi</strong>. Konsep kuncinya:</p>
+  <ul>
+    <li><strong>Virtualisasi</strong> — menjalankan OS di dalam OS (VirtualBox/VMware), aman karena terisolasi dari sistem utama.</li>
+    <li><strong>Kali Linux</strong> — distro khusus pentest dengan ratusan tools terpasang.</li>
+    <li><strong>Docker</strong> — kontainer ringan untuk menjalankan lab rentan cepat tanpa VM penuh.</li>
+    <li><strong>Isolasi jaringan</strong> — VM lab harus di jaringan terpisah (NAT Network / Host-Only), JANGAN campur dengan jaringan asli.</li>
+  </ul>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Kenapa Setup Duluan</div>
+    <p>Melompat ke lab serangan tanpa lab environment yang benar = berisiko menyerang sistem yang bukan milikmu. Setup yang benar (terisolasi) adalah <strong>izin &amp; keamanan dasar</strong> dari semua praktik berikutnya.</p>
+  </div>
+
+  <h2 style="color:var(--teal);">🌱 Level Pemula</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 1 — Setup VirtualBox + Kali Linux</h3><span class="path-level level-pemula">Pemula</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Menyiapkan mesin virtual Kali Linux — sistem operasi standar pentest yang berisi hampir semua tools (Nmap, Metasploit, Burp, Wireshark).</p></div>
+    <div class="info-box tip"><div class="info-box-title">🧰 Kebutuhan</div><p>VirtualBox (virtualbox.org), file .ova Kali (kali.org/get-kali/ → Virtual Machines), RAM ≥ 8 GB, disk 30 GB.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Install VirtualBox, lalu <strong>File → Import Appliance</strong> → pilih file .ova Kali.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Atur RAM min 4 GB &amp; CPU 2 core, klik <strong>Start</strong>.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Login (user <code class="inline">kali</code>, password <code class="inline">kali</code>), lalu update.</div></div>
+    <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre>sudo apt update && sudo apt upgrade -y
+nmap --version</pre></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kali menyala, akses internet, dan Nmap terpasang.</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 2 — Setup WSL Ubuntu di Windows</h3><span class="path-level level-pemula">Pemula</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Menjalankan Linux langsung di Windows tanpa VM, untuk praktik perintah &amp; tools CLI secara cepat.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Buka <strong>PowerShell sebagai Administrator</strong>.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Jalankan perintah install:</div></div>
+    <div class="code-block"><div class="code-header"><span class="code-lang">powershell</span><button class="code-copy">📋 Copy</button></div><pre>wsl --install</pre></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Restart, buka aplikasi Ubuntu, buat username &amp; password.</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Update: <code class="inline">sudo apt update &amp;&amp; sudo apt upgrade -y</code>. Akses file Windows di <code class="inline">/mnt/c/</code>.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Terminal Ubuntu berjalan di Windows, <code class="inline">uname -a</code> menampilkan Linux.</p></div>
+  </div>
+
+  <h2 style="color:var(--gold);">🌿 Level Menengah</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 3 — Setup Docker untuk Lab Security</h3><span class="path-level level-menengah">Menengah</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Memakai Docker untuk menjalankan lab rentan (DVWA, dll) tanpa ribet install manual.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Install Docker Desktop (Windows/Mac) atau <code class="inline">sudo apt install docker.io</code> (Linux).</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Verifikasi: <code class="inline">docker --version</code>.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Jalankan DVWA sekali baris:</div></div>
+    <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre>docker run --rm -it -p 80:80 vulnerables/web-dvwa</pre></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Buka <code class="inline">http://localhost</code> → login admin/password.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Lab web rentan berjalan dalam hitungan detik, bisa dihancurkan &amp; diulang tanpa merusak sistem utama.</p></div>
+  </div>
+
+  <h2 style="color:var(--accent);">🔥 Level Lanjut</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 4 — Build Homelab Security Sendiri</h3><span class="path-level level-lanjut">Lanjut</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Membangun jaringan lab terisolasi lengkap: Kali (penyerang) + beberapa VM target + switch virtual.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Di VirtualBox, buat <strong>NAT Network</strong> (File → Preferences → Network → tambah) agar semua VM terisolasi dari jaringan asli.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Buat VM: Kali (penyerang), Metasploitable 2 (target), Ubuntu (korban), dan Windows 10 (target Windows).</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Pastikan semua VM terhubung ke NAT Network yang sama, catat IP masing-masing.</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Uji konektivitas antar VM: <code class="inline">ping</code> dari Kali ke tiap target.</div></div>
+    <div class="lab-step"><div class="ls-num">5</div><div>Dokumentasikan topologi lab-mu (gambar) — ini jadi "arena latihan" permanen untuk semua lab serangan berikutnya.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu punya arena lab terisolasi lengkap untuk berlatih menyerang &amp; bertahan tanpa risiko ke jaringan asli.</p></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="index.html"><span class="nav-dir">← Kembali</span><span class="nav-title">Semua Kategori</span></a>
+    <a href="praktik-tools.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Tools &amp; Penggunaannya</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🔧 CyberSec Academy — Praktik Kategori 1. Hanya berlatih di sistem milik sendiri.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+</body>
+</html>

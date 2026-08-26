@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serangan Jaringan — Praktik — CyberSec Academy</title>
+  <meta name="description" content="Lab serangan jaringan: scanning, sniffing, ARP spoofing, DNS spoofing, dan DoS di lingkungan terkontrol." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="index.html" class="active">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">PRAKTIK · KATEGORI 5 · 🌐</div>
+  <h1>Serangan Jaringan</h1>
+  <p class="mh-desc">Scanning, sniffing, ARP spoofing, DNS spoofing, dan DoS — semua di jaringan lab terisolasi milikmu sendiri.</p>
+</header>
+
+<div class="module-content">
+
+  <div class="info-box danger">
+    <div class="info-box-title">🚨 HANYA di jaringan lab milik sendiri</div>
+    <p>Lab ini memakai VM terisolasi (Kali + VM korban). JANGAN pernah menjalankan ARP/DNS spoofing atau DoS di jaringan publik, kantor, atau WiFi orang lain.</p>
+  </div>
+
+  <h2 style="color:var(--cyan);">📚 Teori &amp; Konsep Dasar</h2>
+  <p>Serangan jaringan mengeksploitasi <strong>kelemahan desain protokol</strong> yang dibuat tanpa memikirkan keamanan. Kuncinya ada di layer OSI (Modul 2):</p>
+  <table class="net-table">
+    <tr><th>Layer</th><th>Protokol</th><th>Kelemahan yang Dieksploitasi</th><th>Serangan</th></tr>
+    <tr><td>2 (Data Link)</td><td>ARP</td><td>Tanpa verifikasi identitas</td><td>ARP spoofing → MITM</td></tr>
+    <tr><td>3 (Network)</td><td>IP/ICMP</td><td>Bisa dipalsukan (spoofing)</td><td>Scanning, DoS</td></tr>
+    <tr><td>7 (Application)</td><td>DNS</td><td>Jawaban tak terautentikasi</td><td>DNS spoofing</td></tr>
+  </table>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Konsep Inti: Man-in-the-Middle</div>
+    <p>Kebanyakan serangan jaringan bertujuan jadi <strong>MITM</strong> — memposisikan diri di tengah komunikasi dua pihak tanpa mereka sadar. Sekali di tengah, kamu bisa <em>menyadap</em> (sniff) atau <em>memodifikasi</em> traffic. Inilah tujuan ARP spoofing &amp; DNS spoofing di lab berikut.</p>
+  </div>
+
+  <h2 style="color:var(--teal);">🌱 Level Pemula</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 1 — Scanning &amp; Reconnaissance</h3><span class="path-level level-pemula">Pemula</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Menemukan host aktif dan service di jaringan lab, dasar dari semua serangan jaringan.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Ping sweep: <code class="inline">nmap -sn 10.0.0.0/24</code> → catat host aktif.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Scan detail salah satu host: <code class="inline">nmap -sV -O IP-target</code>.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Catat port &amp; versi service terbuka — jadi peta seranganmu.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu punya peta jaringan lab: host mana yang aktif &amp; service apa yang berjalan.</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 2 — Sniffing Traffic (Passive)</h3><span class="path-level level-pemula">Pemula</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Menangkap traffic yang lewat di jaringan untuk melihat data yang terkirim.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Buka Wireshark di Kali, pilih interface lab, start capture.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Di VM korban, akses website http (bukan https).</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Di Wireshark, filter <code class="inline">http</code> → Follow TCP Stream → lihat isi data (bisa berisi kredensial!).</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu melihat betapa "telanjangnya" HTTP — dan kenapa HTTPS wajib.</p></div>
+  </div>
+
+  <h2 style="color:var(--gold);">🌿 Level Menengah</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 3 — ARP Spoofing (Man-in-the-Middle)</h3><span class="path-level level-menengah">Menengah</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Mencegat traffic antar dua mesin dengan memalsukan ARP reply (MITM).</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Aktifkan IP forwarding di Kali: <code class="inline">echo 1 &gt; /proc/sys/net/ipv4/ip_forward</code></div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Jalankan arpspoof ke korban &amp; gateway:</div></div>
+    <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre>arpspoof -i eth0 -t 10.0.0.3 10.0.0.1
+arpspoof -i eth0 -t 10.0.0.1 10.0.0.3</pre></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Sniffing traffic korban dengan Wireshark/tcpdump — kini semua lewat mesinmu.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu berhasil jadi "orang di tengah" dan memahami bahaya ARP spoofing.</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 4 — DNS Spoofing</h3><span class="path-level level-menengah">Menengah</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Mengalihkan korban dari domain asli ke IP palsu (phishing) lewat jawaban DNS palsu.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Install dsniff: <code class="inline">sudo apt install dsniff</code>.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Buat file pemetaan palsu (misal facebook.com → IP-mu):</div></div>
+    <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre>echo "10.0.0.2 facebook.com" &gt; hosts.txt
+dnsspoof -i eth0 -f hosts.txt</pre></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Gabung dengan ARP spoofing, lalu di korban akses facebook.com → mengarah ke IP-mu.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu paham cara kerja DNS spoofing &amp; pentingnya DNSSEC/HTTPS.</p></div>
+  </div>
+
+  <h2 style="color:var(--accent);">🔥 Level Lanjut</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 5 — Denial of Service (DoS) di Lab</h3><span class="path-level level-lanjut">Lanjut</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Memahami cara kerja DoS dengan membanjiri target di lab terkontrol (bukan DDoS nyata).</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Siapkan VM target (misal server web sederhana).</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Dari Kali, banjiri dengan banyak koneksi (contoh hping3 SYN flood):</div></div>
+    <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre>hping3 -S --flood -p 80 IP-target</pre></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Amati target jadi lambat/tidak responsif (cek dari VM korban).</div></div>
+    <div class="info-box warning"><div class="info-box-title">⚠️ Batas &amp; Etika</div><p>Ini hanya simulasi di lab. DoS ke sistem orang lain adalah kejahatan serius. Pahami konsepnya, jangan disalahgunakan.</p></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu paham mekanisme DoS (membanjiri resource) &amp; cara pertahanannya (rate-limiting, WAF).</p></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="index.html"><span class="nav-dir">← Kembali</span><span class="nav-title">Semua Kategori</span></a>
+    <a href="praktik-privesc.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Privilege Escalation</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🌐 CyberSec Academy — Praktik Kategori 5. Hanya di jaringan lab milik sendiri.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+</body>
+</html>

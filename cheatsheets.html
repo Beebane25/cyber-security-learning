@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cheatsheets — CyberSec Academy</title>
+  <meta name="description" content="Cheatsheets ringkas: perintah Linux, Nmap, subnetting, Wireshark, kriptografi, dan lainnya." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="brand">
+    <span class="logo">🛡️</span>
+    <span>CyberSec Academy</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Beranda</a>
+    <a href="index.html#modul">Modul</a>
+    <a href="index.html#roadmap">Roadmap</a>
+    <a href="cheatsheets.html" class="active">Cheatsheets</a>
+    <a href="praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-badge">📋 REFERENSI CEPAT</div>
+  <h1>Cheatsheets <span class="grad">Perintah &amp; Rumus</span></h1>
+  <p class="sub">Kumpulan perintah dan rumus penting yang bisa kamu salin langsung. Cocok untuk dihafal dan dipakai saat praktik.</p>
+</header>
+
+<section class="section container">
+  <div class="cheat-grid">
+
+    <div class="cheat-card">
+      <h3>🐧 Linux — Perintah Dasar</h3>
+      <div class="cheat-body"><pre>
+ls -la            # list file + hidden
+cd /path          # pindah direktori
+pwd               # direktori aktif
+cat file          # baca file
+grep -r "x" dir/  # cari teks rekursif
+find / -name x    # cari file
+chmod 755 f       # ubah permission
+chown user:g f    # ubah pemilik
+ps aux            # daftar proses
+ss -tulnp         # port yang listening
+which cmd         # lokasi binary
+sudo cmd          # run as root
+      </pre></div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>🔍 Nmap — Scanning</h3>
+      <div class="cheat-body"><pre>
+nmap -sS target   # SYN scan (stealth)
+nmap -sV target   # deteksi versi service
+nmap -sC target   # default scripts
+nmap -A target    # OS+service+scripts
+nmap -p- target   # semua 65535 port
+nmap -p 80,443 t  # port spesifik
+nmap -sn 10.0.0.0/24  # ping sweep
+nmap -O target    # deteksi OS
+nmap --script vuln t   # cek kerentanan
+      </pre></div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>📮 Subnetting — Rumus</h3>
+      <div class="cheat-body"><pre>
+CIDR /24 = 255.255.255.0
+  → 256 alamat, 254 host
+
+Host per subnet = 2^(32-prefix) - 2
+
+/24 → 254 host
+/25 → 126 host
+/26 → 62 host
+/27 → 30 host
+/28 → 14 host
+/30 → 2 host (point-to-point)
+
+Jumlah subnet = 2^(new-orginal)
+      </pre></div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>🌐 Port Well-Known</h3>
+      <div class="cheat-body"><pre>
+21   FTP
+22   SSH
+23   Telnet
+25   SMTP
+53   DNS
+80   HTTP
+110  POP3
+143  IMAP
+443  HTTPS
+445  SMB
+3306 MySQL
+3389 RDP
+5432 PostgreSQL
+8080 HTTP alt
+      </pre></div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>🔬 Wireshark — Filter</h3>
+      <div class="cheat-body"><pre>
+ip.addr == 10.0.0.1
+ip.src == 192.168.1.5
+tcp.port == 443
+tcp.flags.syn == 1
+http.request.method == GET
+dns.qry.name contains "google"
+http or dns or tcp
+tcp.stream eq 5
+frame contains "password"
+      </pre></div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>🔑 Kriptografi — OpenSSL</h3>
+      <div class="cheat-body"><pre>
+# hash SHA-256
+echo -n "x" | sha256sum
+
+# generate key RSA
+openssl genrsa -out k.pem 2048
+
+# enkripsi file (AES)
+openssl enc -aes-256-cbc -salt \
+  -in f.txt -out f.enc
+
+# dekripsi
+openssl enc -d -aes-256-cbc \
+  -in f.enc -out f.txt
+
+# TLS cert info
+openssl s_client -connect \
+  host:443
+      </pre></div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>🔓 Password Cracking</h3>
+      <div class="cheat-body"><pre>
+# hashcat (GPU)
+hashcat -m 0 hash.txt wordlist.txt
+
+# john the ripper
+john --wordlist=rockyou.txt hash
+
+# unshadow /etc/passwd + shadow
+unshadow passwd shadow > c.txt
+
+# mode hashcat umum:
+# 0  = MD5
+# 100 = SHA1
+# 1000 = NTLM
+# 1800 = sha512crypt ($6$)
+      </pre></div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>🧠 Metasploit</h3>
+      <div class="cheat-body"><pre>
+msfconsole          # buka
+search exploit_name # cari
+use exploit/x       # pilih
+show options        # lihat opsi
+set RHOSTS ip       # target
+set LHOST ip        # listener
+set PAYLOAD p       # payload
+exploit / run       # jalankan
+
+# meterpreter
+sysinfo
+getuid
+shell
+hashdump
+upload / download
+      </pre></div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>🐍 Python — Security</h3>
+      <div class="cheat-body"><pre>
+import socket
+s = socket.socket()
+s.connect(("host", 80))
+s.send(b"GET / HTTP/1.0\r\n\r\n")
+print(s.recv(4096))
+
+import subprocess
+subprocess.run(["whoami"])
+
+import hashlib
+hashlib.md5(b"data").hexdigest()
+
+import requests
+r = requests.get("http://x")
+      </pre></div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>⬆️ PrivEsc Linux</h3>
+      <div class="cheat-body"><pre>
+id                 # cek grup
+sudo -l            # sudo rights
+find / -perm -4000 2>/dev/null  # SUID
+find / -writable 2>/dev/null     # writable
+crontab -l         # cron jobs
+cat /etc/passwd    # user list
+uname -a           # versi kernel
+ls -la /home       # home dirs
+env                # environment
+      </pre></div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>🪟 Windows / AD</h3>
+      <div class="cheat-body"><pre>
+whoami /priv       # privileges
+net user           # daftar user
+net localgroup Adm # admin group
+systeminfo         # info sistem
+reg query HKLM     # query registry
+powershell Get-History
+Get-LocalUser
+Get-ADUser -Filter *
+# cek patched: wmic qfe
+      </pre></div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>🌐 Web — Curl &amp; Tools</h3>
+      <div class="cheat-body"><pre>
+curl -I http://x   # headers only
+curl -v http://x   # verbose
+curl -X POST -d "a=1" http://x
+
+# SQLi test: '
+# XSS test: &lt;script&gt;alert(1)&lt;/script&gt;
+
+sqlmap -u "http://x?id=1" --dbs
+gobuster dir -u http://x -w list
+nikto -h http://x
+      </pre></div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>📡 IoT — MQTT &amp; Firmware</h3>
+      <div class="cheat-body"><pre>
+# MQTT (port 1883 / TLS 8883)
+mosquitto_sub -t "#" -v   # subscribe semua
+mosquitto_pub -t topik -m "pesan"
+
+# Cek broker tanpa auth
+nmap -p 1883 target
+
+# Analisis firmware
+file firmware.bin
+binwalk firmware.bin
+binwalk -Me firmware.bin      # ekstrak
+grep -r "password" hasil/     # cari rahasia
+
+# SDR (RTL-SDR)
+rtl_sdr -f 433.92M out.bin
+gqrx-sdr                       # GUI
+      </pre></div>
+    </div>
+
+  </div>
+</section>
+
+<footer class="footer">
+  <p>📋 CyberSec Academy — Cheatsheets untuk belajar. Simpan &amp; hafalkan perintah penting.</p>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

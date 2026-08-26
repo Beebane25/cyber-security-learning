@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 7: Analisis Paket dengan Wireshark — CyberSec Academy</title>
+  <meta name="description" content="Modul 7: Capture & filter traffic, membaca tiap layer paket, analisis 3-way handshake, follow stream, dan deteksi anomali dengan Wireshark." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔍</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand">
+    <span class="logo">🛡️</span>
+    <span>CyberSec Academy</span>
+  </a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="../praktik/index.html">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">MODUL 7 · 🔍</div>
+  <h1>Analisis Paket dengan Wireshark</h1>
+  <p class="mh-desc">Kuasai capture &amp; filter traffic, baca tiap layer paket, analisis 3-way handshake, follow stream, dan deteksi anomali. Wireshark adalah "mikroskop" jaringan yang wajib dikuasai setiap security engineer.</p>
+</header>
+
+<div class="module-content">
+
+  <h2>1. Apa Itu Wireshark &amp; Kenapa Penting?</h2>
+  <p><strong>Wireshark</strong> adalah packet analyzer (sniffer) — alat untuk <strong>menangkap dan membedah</strong> paket yang lewat di jaringan. Ia menampilkan setiap paket secara detail per layer (Ethernet → IP → TCP → aplikasi).</p>
+  <ul>
+    <li>Debug masalah jaringan (kenapa lambat? kenapa gagal konek?).</li>
+    <li>Analisis keamanan: deteksi scanning, malware, exfiltration data.</li>
+    <li>Belajar protokol secara visual (melihat handshake, header, payload).</li>
+    <li>Forensik jaringan dalam investigasi insiden.</li>
+  </ul>
+  <div class="info-box danger">
+    <div class="info-box-title">🚨 Etika Sniffing</div>
+    <p>Menangkap (sniffing) traffic HANYA legal di jaringan atau perangkat milik sendiri. Menyadap traffic orang lain tanpa izin adalah pelanggaran hukum (dan secara teknis bisa dilakukan di WiFi publik). Praktik hanya di lab / mesin sendiri.</p>
+  </div>
+
+  <h2>2. Instalasi</h2>
+  <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre># Linux (Debian/Ubuntu)
+sudo apt update && sudo apt install wireshark -y
+# Saat diminta, pilih YES agar non-root bisa capture
+
+# Windows / Mac
+# Download installer dari https://www.wireshark.org/download.html
+# Windows: wajib install Npcap (ikut di installer)</pre></div>
+
+  <h2>3. Memulai Capture</h2>
+  <ol>
+    <li>Buka Wireshark → pilih <strong>interface</strong> yang aktif (misal Ethernet/Wi-Fi).</li>
+    <li>Klik ikon <strong>shark fin (biru)</strong> untuk mulai capture.</li>
+    <li>Lakukan aktivitas (buka website, ping).</li>
+    <li>Klik <strong>kotak merah</strong> untuk stop.</li>
+  </ol>
+  <p><strong>Promiscuous mode</strong> membuat NIC menangkap SEMUA frame yang lewat (bukan hanya untuk dirimu). Berguna saat menganalisis jaringan, tapi ingat etikanya.</p>
+
+  <h2>4. Tiga Panel Wireshark</h2>
+  <div class="arch-diagram">
+    <div class="arch-title">Tampilan Wireshark (3 panel)</div>
+    <div class="arch-row">
+      <div class="arch-box info"><div class="arch-icon">📋</div><div class="arch-label">Packet List</div><div class="arch-desc">daftar semua paket (atas)</div></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box teal"><div class="arch-icon">🧬</div><div class="arch-label">Packet Details</div><div class="arch-desc">pembagian per layer (tengah)</div></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box highlight"><div class="arch-icon">🔢</div><div class="arch-label">Packet Bytes</div><div class="arch-desc">data mentah hex (bawah)</div></div>
+    </div>
+  </div>
+  <p>Klik paket di <strong>Packet List</strong> → detailnya terbuka di <strong>Packet Details</strong>, lapis demi lapis (Frame → Ethernet → IP → TCP → HTTP).</p>
+
+  <h2>5. Filter</h2>
+  <p>Ada dua jenis filter:</p>
+  <ul>
+    <li><strong>Capture filter</strong> — memilih paket yang DISIMPAN (diatur sebelum capture, sintaks BPF).</li>
+    <li><strong>Display filter</strong> — menyaring paket yang SUDAH ditangkap (sintaks Wireshark, lebih kaya).</li>
+  </ul>
+  <table class="net-table">
+    <tr><th>Display Filter</th><th>Fungsi</th></tr>
+    <tr><td><code class="inline">ip.addr == 192.168.1.1</code></td><td>Semua traffic dengan IP tersebut</td></tr>
+    <tr><td><code class="inline">ip.src == 10.0.0.5</code></td><td>Paket dari sumber itu</td></tr>
+    <tr><td><code class="inline">tcp.port == 443</code></td><td>Traffic HTTPS</td></tr>
+    <tr><td><code class="inline">tcp.flags.syn == 1</code></td><td>Hanya paket SYN (scan/handshake)</td></tr>
+    <tr><td><code class="inline">http</code></td><td>Hanya HTTP</td></tr>
+    <tr><td><code class="inline">dns</code></td><td>Hanya DNS</td></tr>
+    <tr><td><code class="inline">frame contains "password"</code></td><td>Cari teks dalam paket</td></tr>
+    <tr><td><code class="inline">tcp.stream eq 5</code></td><td>Semua paket dari satu koneksi (stream 5)</td></tr>
+  </table>
+
+  <h2>6. Analisis 3-Way Handshake</h2>
+  <p>Filter <code class="inline">tcp</code>, lalu cari tiga paket pertama sebuah koneksi. Kamu akan melihat urutan persis seperti di Modul 4:</p>
+  <div class="output-block">Paket 1: [SYN]       Client → Server  Seq=0
+Paket 2: [SYN, ACK]  Server → Client  Seq=0 Ack=1
+Paket 3: [ACK]       Client → Server  Seq=1 Ack=1</div>
+  <p>Klik tiap paket, buka bagian <strong>Transmission Control Protocol</strong> untuk melihat flag &amp; sequence number secara detail.</p>
+
+  <h2>7. Follow TCP Stream</h2>
+  <p>Untuk melihat SELURUH percakapan satu koneksi dalam bentuk yang mudah dibaca (misal isi HTTP request/response), klik kanan paket → <strong>Follow → TCP Stream</strong>. Ini menggabungkan semua paket stream itu jadi satu teks.</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">http stream</span><button class="code-copy">📋 Copy</button></div><pre>GET /index.html HTTP/1.1
+Host: example.com
+User-Agent: Mozilla/5.0
+Accept: text/html
+
+HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Length: 1256
+
+&lt;html&gt;...&lt;/html&gt;</pre></div>
+
+  <h2>8. Deteksi Anomali &amp; Analisis Keamanan</h2>
+  <table class="net-table">
+    <tr><th>Sinyal</th><th>Kemungkinan</th><th>Cek dengan</th></tr>
+    <tr><td>Banyak SYN ke banyak port dari 1 IP</td><td>Port scan</td><td><code class="inline">tcp.flags.syn==1 && tcp.flags.ack==0</code></td></tr>
+    <tr><td>Banyak ARP reply tak wajar</td><td>ARP spoofing</td><td><code class="inline">arp</code></td></tr>
+    <tr><td>Traffic besar ke IP asing</td><td>Data exfiltration</td><td>Statistics → Endpoints</td></tr>
+    <tr><td>DNS query mencurigakan</td><td>DGA / C2</td><td><code class="inline">dns</code></td></tr>
+  </table>
+
+  <h2>9. Tutorial Praktik Lengkap</h2>
+  <ol>
+    <li>Mulai capture di interface aktif.</li>
+    <li>Buka terminal, jalankan <code class="inline">ping -c 4 google.com</code>.</li>
+    <li>Stop capture, filter <code class="inline">icmp</code> → lihat Echo Request &amp; Reply.</li>
+    <li>Buka browser ke website http (bukan https), filter <code class="inline">http</code>, lalu Follow TCP Stream untuk melihat request/response.</li>
+    <li>Filter <code class="inline">dns</code> → lihat query nama domain &amp; jawaban IP-nya.</li>
+  </ol>
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Mulai dari Sini</div>
+    <p>Capture traffic-mu sendiri lalu bedah 10 paket pertama. Cari: MAC tujuan (layer 2), IP tujuan (layer 3), port tujuan (layer 4), dan data aplikasi (layer 7). Sekali kamu bisa membedah satu paket, kamu paham seluruh model OSI secara nyata.</p>
+  </div>
+
+  <h2>10. Anatomi Paket: Bedah Layer demi Layer</h2>
+  <p>Saat kamu klik satu paket di Wireshark, panel <strong>Packet Details</strong> menampilkan strukturnya berlapis. Pahami urutan &amp; artinya:</p>
+  <div class="code-block"><div class="code-header"><span class="code-lang">struktur paket (dari atas ke bawah)</span><button class="code-copy">📋 Copy</button></div><pre>Frame 1234: 74 bytes on wire
+  Ethernet II           ← layer 2 (MAC sumber &amp; tujuan)
+    Destination: aa:bb:cc:dd:ee:ff
+    Source:      11:22:33:44:55:66
+  Internet Protocol     ← layer 3 (IP)
+    Source: 192.168.1.10
+    Destination: 93.184.216.34
+  Transmission Control  ← layer 4 (port &amp; flag)
+    Source port: 50512
+    Destination port: 443
+    Flags: SYN
+  Hypertext Transfer    ← layer 7 (data aplikasi)
+    GET / HTTP/1.1</pre></div>
+  <div class="info-box tip">
+    <div class="info-box-title">💡 Tips Baca Cepat</div>
+    <p>Urutan pembacaan selalu <strong>Ethernet (L2) → IP (L3) → TCP/UDP (L4) → Aplikasi (L7)</strong>. Untuk troubleshooting/analisis, fokus dulu ke L4 (port — service apa?) lalu L7 (isi datanya apa?). Ini persis penerapan model OSI dari Modul 2.</p>
+  </div>
+
+  <h2>11. Analisis Kasus Nyata (Langkah demi Langkah)</h2>
+  <p>Latihan menyelidiki pcap seperti seorang analis SOC:</p>
+  <div class="flow-container">
+    <div class="flow-title">Alur Analisis Traffic Mencurigakan</div>
+    <div class="flow-steps">
+      <div class="flow-step"><div class="flow-step-num">1</div><div class="flow-step-content"><h4>Peta Besar</h4><p>Buka <strong>Statistics → Conversations</strong> → lihat IP mana yang paling aktif / aneh.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">2</div><div class="flow-step-content"><h4>Pilah Protokol</h4><p>Filter per protokol: <code class="inline">dns</code> (query aneh?), <code class="inline">http</code> (download mencurigakan?).</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">3</div><div class="flow-step-content"><h4>Ikuti Alur</h4><p>Klik kanan paket mencurigakan → <strong>Follow TCP Stream</strong> → baca isi komunikasi.</p></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="flow-step-num">4</div><div class="flow-step-content"><h4>Kesimpulan</h4><p>Tentukan: host terinfeksi, domain C2, data yang bocor → tulis IOC (Indicator of Compromise).</p></div></div>
+    </div>
+  </div>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Contoh Temuan Umum</div>
+    <p>Ribuan koneksi SYN ke berbagai port = <em>port scan</em>. Banyak DNS query ke domain acak (xxxx.tk) = <em>DGA malware (C2)</em>. Upload besar ke IP asing = <em>data exfiltration</em>. Kemampuan membaca pola ini adalah skill inti SOC/DFIR.</p>
+  </div>
+
+  <h2>12. Referensi &amp; Sumber</h2>
+  <ul>
+    <li><strong>Wireshark</strong> — <code class="inline">https://www.wireshark.org</code></li>
+    <li><strong>Wiki Wireshark (filter &amp; tutorial)</strong> — <code class="inline">https://wiki.wireshark.org</code></li>
+    <li><strong>Display filter reference</strong> — <code class="inline">https://www.wireshark.org/docs/dfref/</code></li>
+    <li><strong>Latihan pcap (malware-traffic-analysis.net)</strong> — file pcap untuk analisis keamanan.</li>
+  </ul>
+
+  <button class="complete-btn" id="completeBtn">✅ Tandai Modul Selesai</button>
+
+  <div class="quiz-container" data-slug="07-wireshark" id="quiz07">
+    <h3>📝 Kuis Modul 7</h3>
+    <p class="quiz-intro">Jawab 5 soal berikut (minimal 3 benar / 60% untuk lulus).</p>
+
+    <div class="quiz-question">
+      <div class="q-text">1. Filter Wireshark untuk menampilkan hanya traffic HTTP adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q1" value="a"> tcp</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="b"> http</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="c"> ip</label>
+      <label class="quiz-option"><input type="radio" name="q1" value="d"> dns</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">2. Fitur untuk menggabungkan seluruh paket satu koneksi jadi satu teks adalah…</div>
+      <label class="quiz-option"><input type="radio" name="q2" value="a"> Follow TCP Stream</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="b"> Statistics</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="c"> Capture Options</label>
+      <label class="quiz-option"><input type="radio" name="q2" value="d"> Expert Info</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">3. Filter <code class="inline">tcp.flags.syn == 1</code> menampilkan…</div>
+      <label class="quiz-option"><input type="radio" name="q3" value="a"> Semua paket data</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="b"> Hanya paket SYN (awal koneksi / scan)</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="c"> Hanya paket UDP</label>
+      <label class="quiz-option"><input type="radio" name="q3" value="d"> Hanya paket DNS</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">4. Mode NIC yang menangkap SEMUA frame (bukan hanya milik diri sendiri) disebut…</div>
+      <label class="quiz-option"><input type="radio" name="q4" value="a"> Full duplex</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="b"> Promiscuous mode</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="c"> Half duplex</label>
+      <label class="quiz-option"><input type="radio" name="q4" value="d"> Trunking</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="q-text">5. Banyak paket SYN dari satu IP ke banyak port biasanya menandakan…</div>
+      <label class="quiz-option"><input type="radio" name="q5" value="a"> Download besar</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="b"> Streaming video</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="c"> Port scan</label>
+      <label class="quiz-option"><input type="radio" name="q5" value="d"> Update sistem</label>
+    </div>
+
+    <button class="quiz-btn">Periksa Jawaban</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="06-routing-switching.html"><span class="nav-dir">← Sebelumnya</span><span class="nav-title">Routing &amp; Switching</span></a>
+    <a href="08-linux-fundamentals.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">Linux Fundamentals</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🛡️ CyberSec Academy — Modul 7. Lanjut ke Modul 8 untuk Linux Fundamentals.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  initQuiz('quiz07', ['b', 'a', 'b', 'b', 'c']);
+  initCompleteButton('07-wireshark');
+</script>
+</body>
+</html>

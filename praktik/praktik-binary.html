@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binary Exploitation &amp; Reverse Engineering — Praktik — CyberSec Academy</title>
+  <meta name="description" content="Lab buffer overflow, shellcode, ROP, dan reverse engineering dengan Ghidra." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="brand"><span class="logo">🛡️</span><span>CyberSec Academy</span></a>
+  <div class="nav-links">
+    <a href="../index.html">Beranda</a>
+    <a href="../index.html#modul">Modul</a>
+    <a href="../cheatsheets.html">Cheatsheets</a>
+    <a href="index.html" class="active">Praktik</a>
+    <span class="progress-chip" id="progressChip">📊 0% selesai</span>
+  </div>
+</nav>
+
+<header class="module-hero">
+  <div class="mh-num">PRAKTIK · KATEGORI 9 · 🧠</div>
+  <h1>Binary Exploitation &amp; Reverse Engineering</h1>
+  <p class="mh-desc">Buffer overflow, shellcode, ROP, dan reverse engineering dengan Ghidra. Bidang paling teknis — pembeda antara praktisi biasa dan ahli sejati.</p>
+</header>
+
+<div class="module-content">
+
+  <div class="info-box danger">
+    <div class="info-box-title">🚨 Hanya di lab / CTF</div>
+    <p>Teknik ini hanya untuk program sendiri, lab, atau challenge CTF. Mengeksploitasi software orang lain tanpa izin = ilegal.</p>
+  </div>
+
+  <h2 style="color:var(--cyan);">📚 Teori &amp; Konsep Dasar</h2>
+  <p><strong>Binary exploitation</strong> memanfaatkan bug di program tercompilasi (C/C++) untuk mengontrol alur eksekusi. Fondasinya memahami <strong>cara program memakai memori</strong>:</p>
+  <ul>
+    <li><strong>Stack</strong> — tempat variabel lokal &amp; return address. Tumbuh ke bawah.</li>
+    <li><strong>Register</strong> — RIP/EIP (instruksi berikutnya), RSP (puncak stack), RBP (base frame).</li>
+    <li><strong>Return address</strong> — alamat yang dituju setelah fungsi selesai. Jika bisa ditimpa, kamu mengontrol eksekusi.</li>
+  </ul>
+  <div class="info-box info">
+    <div class="info-box-title">🔍 Kenapa Ini "Level Ahli"</div>
+    <p>Binary exploitation butuh pemahaman assembly, memory, dan sistem operasi. Tapi ini yang membedakan <em>script kiddie</em> dari <em>peneliti keamanan sejati</em> — banyak kerentanan paling berbahaya (RCE, kernel exploit) ada di level ini.</p>
+  </div>
+
+  <h2 style="color:var(--accent);">🔥 Level Lanjut</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 1 — Intro x86 &amp; Memory Layout</h3><span class="path-level level-lanjut">Lanjut</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Memahami register, stack, dan layout memori proses — dasar semua binary exploitation.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Compile program C sederhana, disassemble: <code class="inline">gcc -o prog prog.c && objdump -d prog</code>.</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Kenali register (EIP/RIP, ESP/RSP, EBP/RBP) &amp; arah pertumbuhan stack.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Debug dengan gdb: <code class="inline">gdb ./prog</code> → <code class="inline">info registers</code>, <code class="inline">x/20x $rsp</code>.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu paham layout memori &amp; cara program dieksekusi di level mesin.</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 2 — Buffer Overflow (Classic)</h3><span class="path-level level-lanjut">Lanjut</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Mengeksploitasi buffer overflow untuk menimpa return address dan mengontrol alur.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Compile program vulnerable (matikan proteksi):</div></div>
+    <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy">📋 Copy</button></div><pre>gcc -fno-stack-protector -z execstack -o vuln vuln.c</pre></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Isi buffer melebihi kapasitas → amati crash (segfault) di gdb.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Cari offset persis (pakai pattern + hitung) untuk menimpa return address.</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Timpa return address → alihkan eksekusi ke fungsi yang kamu mau.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu berhasil mengontrol instruction pointer — inti dari buffer overflow.</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 3 — Reverse Engineering dengan Ghidra</h3><span class="path-level level-lanjut">Lanjut</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Membaca binary sebagai kode untuk menemukan fungsi &amp; logika tersembunyi.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Buka Ghidra → New Project → import binary (misal challenge picoCTF RE).</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Auto-analyze → buka <strong>Decompiler</strong> → lihat kode C-like.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Cari <code class="inline">main</code>, lacak input → proses → perbandingan (untuk cari flag/password).</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Rekonstruksi logika untuk menyelesaikan challenge.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu bisa membedah binary dan memahami logikanya tanpa source code.</p></div>
+  </div>
+
+  <h2 style="color:var(--purple);">👑 Level Profesional</h2>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 4 — Shellcode &amp; NX Bypass</h3><span class="path-level level-profesional">Profesional</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Menjalankan shellcode untuk mendapat shell, dan memahami mitigasi NX/DEP.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Dengan NX mati (<code class="inline">-z execstack</code>), buat shellcode <code class="inline">/bin/sh</code> (atau ambil dari shellstorm).</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Taruh shellcode di buffer + NOP sled, timpa return address menuju shellcode.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Dapat shell. Lalu aktifkan NX, amati shellcode tak jalan → pahami kenapa ROP dibutuhkan.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu paham shellcode &amp; alasan mitigasi modern (NX/ASLR) dibuat.</p></div>
+  </div>
+
+  <div class="lab-block">
+    <div class="lab-head"><h3>Lab 5 — Return-Oriented Programming (ROP)</h3><span class="path-level level-profesional">Profesional</span></div>
+    <div class="info-box info"><div class="info-box-title">🎯 Tujuan</div><p>Mengeksploitasi program dengan NX aktif menggunakan rantai gadget ROP.</p></div>
+    <div class="lab-step"><div class="ls-num">1</div><div>Compile program dengan NX aktif (default modern).</div></div>
+    <div class="lab-step"><div class="ls-num">2</div><div>Cari gadget dengan <code class="inline">ROPgadget --binary prog</code> atau <code class="inline">ropper</code>.</div></div>
+    <div class="lab-step"><div class="ls-num">3</div><div>Susun rantai gadget (pop rdi; ret, dst.) untuk memanggil <code class="inline">system("/bin/sh")</code>.</div></div>
+    <div class="lab-step"><div class="ls-num">4</div><div>Jalankan exploit → dapat shell meski NX aktif.</div></div>
+    <div class="info-box tip"><div class="info-box-title">✅ Hasil</div><p>Kamu menguasai ROP — teknik binary exploitation paling canggih.</p></div>
+  </div>
+
+  <div class="module-nav">
+    <a href="index.html"><span class="nav-dir">← Kembali</span><span class="nav-title">Semua Kategori</span></a>
+    <a href="praktik-ctf.html" class="next"><span class="nav-dir">Berikutnya →</span><span class="nav-title">CTF &amp; Bug Bounty</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>🧠 CyberSec Academy — Praktik Kategori 9. Hanya untuk program sendiri / CTF.</p>
+</footer>
+
+<script src="../js/app.js"></script>
+</body>
+</html>
